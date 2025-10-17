@@ -21,7 +21,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   if (!user) {
     redirect('/login');
-    return null; // or a loading spinner
+    return null; // Return null to prevent rendering children if no user
   }
 
   return (

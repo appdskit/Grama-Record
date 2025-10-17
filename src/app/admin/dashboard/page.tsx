@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
 
 
   useEffect(() => {
-    if (!isUserLoading && user?.email !== "aswesumakalmunai@gmail.com") {
+    if (!isUserLoading && (!user || user.email !== "aswesumakalmunai@gmail.com")) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
