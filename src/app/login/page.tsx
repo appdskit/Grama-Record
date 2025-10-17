@@ -56,19 +56,23 @@ export default function LoginPage() {
       const user = userCredential.user;
 
       if (user.email === "aswesumakalmunai@gmail.com") {
-        router.push("/dashboard");
+        router.push("/admin/dashboard");
       } else {
-        router.push("/dashboard"); // Or a specific officer dashboard later
+        router.push("/dashboard"); 
       }
       toast({
         title: "Login Successful",
         description: "Welcome back!",
       });
     } catch (error: any) {
+      let errorMessage = error.message;
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+        errorMessage = "Invalid email or password. Please try again.";
+      }
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message,
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);

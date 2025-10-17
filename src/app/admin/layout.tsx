@@ -1,0 +1,94 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { redirect, usePathname } from 'next/navigation';
+import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
+import Header from "@/components/layout/header";
+import { useUser } from "@/firebase";
+import Link from "next/link";
+import { Users, LayoutDashboard, Database, UserPlus } from "lucide-react";
+import { SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+
+
+function AdminSidebarNav() {
+  const pathname = usePathname();
+  const menuItems = [
+    { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/admin/officers", label: "GN Officers", icon: Users },
+    { href: "/records", label: "Search Records", icon: Database },
+  ];
+
+  return (
+    <>
+      <SidebarHeader className="p-4">
+        <Link href="/admin/dashboard" className="flex items-center gap-2">
+           <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-8 w-8 text-primary"
+            >
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+          <span className="text-lg font-semibold text-sidebar-foreground">Grama Record</span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
+          {menuItems.map((item) => (
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={{ children: item.label, side: "right", align: "center" }}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarContent>
+    </>
+  );
+}
+
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  const { user, isUserLoading } = useUser();
+
+  if (isUserLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div>Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user || user.email !== "aswesumakalmunai@gmail.com") {
+    // Redirect non-admins or unauthenticated users to the login page
+    return redirect('/login');
+  }
+  
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <AdminSidebarNav />
+      </Sidebar>
+      <SidebarInset>
+        <div className="flex flex-col min-h-svh">
+          <Header />
+          <main className="flex-1 p-4 md:p-6 lg:p-8">
+            {children}
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
