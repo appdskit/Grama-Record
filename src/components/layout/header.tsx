@@ -9,7 +9,6 @@ import {
   User,
 } from "lucide-react";
 import Image from "next/image";
-import { useTheme } from "next-themes";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,11 +33,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function Header() {
-  // A dummy implementation of useTheme as the full implementation is out of scope.
-  const { theme, setTheme } = {
-    theme: "light",
-    setTheme: (theme: string) => console.log(`Theme changed to ${theme}`),
-  };
   const { language, setLanguage, t } = useLanguage();
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
   const auth = useAuth();
@@ -70,17 +64,14 @@ export default function Header() {
       </div>
 
       <div className="flex-1 text-center">
-        <h1 className="text-lg font-semibold hidden md:block">
+        <h1 className="text-sm font-semibold md:text-lg">
           {t('appName')}
-          <br />
+          <br className="hidden md:block" />
           {t('appNameLine2')}
-        </h1>
-        <h1 className="text-base font-semibold md:hidden">
-          {t('appNameMobile')}
         </h1>
       </div>
 
-      <div className="flex flex-1 items-center justify-end gap-4">
+      <div className="flex flex-1 items-center justify-end gap-2 sm:gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon">

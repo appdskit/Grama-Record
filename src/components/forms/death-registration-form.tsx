@@ -127,7 +127,7 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
                   <RadioGroup
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex flex-col space-y-1"
+                    className="flex flex-col space-y-2 sm:flex-row sm:space-x-4 sm:space-y-0"
                   >
                     <FormItem className="flex items-center space-x-3 space-y-0">
                       <FormControl>

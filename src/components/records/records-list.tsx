@@ -114,11 +114,11 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
 
   return (
     <div className="space-y-8">
-       <div className="flex justify-between items-center">
+       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-3xl font-bold tracking-tight">
           {isHistoryView ? "Submission History" : t("searchRecords")}
         </h1>
-        <Button onClick={handleBulkPrint}>
+        <Button onClick={handleBulkPrint} className="w-full sm:w-auto">
           <Printer className="mr-2 h-4 w-4" />
           Bulk Print
         </Button>
@@ -127,15 +127,17 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
         <CardHeader>
           <CardTitle>{t("filter")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          <div className="relative lg:col-span-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input
-              placeholder={t("searchByName")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder={t("searchByName")}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
           </div>
           {!isHistoryView && (
             <>
@@ -199,44 +201,46 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
       </Card>
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("deceasedName")}</TableHead>
-                <TableHead>{t("division")}</TableHead>
-                {!isHistoryView && <TableHead>{t("officer")}</TableHead>}
-                <TableHead>{t("dateOfDeath")}</TableHead>
-                <TableHead>{t("status")}</TableHead>
-                <TableHead className="text-right"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedRecords.length > 0 ? (
-                paginatedRecords.map((record) => (
-                  <TableRow key={record.id}>
-                    <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
-                    <TableCell>{getDivisionName(record.divisionId)}</TableCell>
-                    {!isHistoryView && <TableCell>{record.officerName}</TableCell>}
-                    <TableCell>{format(new Date(record.dateOfDeath), "dd MMM yyyy")}</TableCell>
-                    <TableCell>
-                       <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
-                        {t("view")}
-                      </Button>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("deceasedName")}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t("division")}</TableHead>
+                  {!isHistoryView && <TableHead className="hidden lg:table-cell">{t("officer")}</TableHead>}
+                  <TableHead className="hidden sm:table-cell">{t("dateOfDeath")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead className="text-right"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedRecords.length > 0 ? (
+                  paginatedRecords.map((record) => (
+                    <TableRow key={record.id}>
+                      <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
+                      <TableCell className="hidden md:table-cell">{getDivisionName(record.divisionId)}</TableCell>
+                      {!isHistoryView && <TableCell className="hidden lg:table-cell">{record.officerName}</TableCell>}
+                      <TableCell className="hidden sm:table-cell">{format(new Date(record.dateOfDeath), "dd MMM yyyy")}</TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
+                          {t("view")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                      {t("noResults")}
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
-                    {t("noResults")}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
         {totalPages > 1 && (
         <CardFooter className="flex justify-between items-center border-t pt-4">
@@ -272,4 +276,3 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
     </div>
   );
 }
-

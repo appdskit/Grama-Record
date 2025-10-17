@@ -76,42 +76,44 @@ export default function RecordsTable({ records }: RecordsTableProps) {
         <CardDescription>{t('overview')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('deceasedName')}</TableHead>
-              <TableHead className="hidden md:table-cell">{t('division')}</TableHead>
-              <TableHead className="hidden lg:table-cell">{t('dateOfDeath')}</TableHead>
-              <TableHead>{t('status')}</TableHead>
-              <TableHead className="text-right"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {records.length > 0 ? (
-              paginatedRecords.map((record) => (
-                <TableRow key={record.id}>
-                  <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
-                  <TableCell className="hidden md:table-cell">{getDivisionName(record.divisionId)}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{format(new Date(record.dateOfDeath), 'dd MMM yyyy')}</TableCell>
-                  <TableCell>
-                    <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
-                      {t('view')}
-                    </Button>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('deceasedName')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('division')}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t('dateOfDeath')}</TableHead>
+                <TableHead>{t('status')}</TableHead>
+                <TableHead className="text-right"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {records.length > 0 ? (
+                paginatedRecords.map((record) => (
+                  <TableRow key={record.id}>
+                    <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{getDivisionName(record.divisionId)}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{format(new Date(record.dateOfDeath), 'dd MMM yyyy')}</TableCell>
+                    <TableCell>
+                      <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
+                        {t('view')}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center h-24">
+                    {t('noResults')}
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center h-24">
-                  {t('noResults')}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
       {totalPages > 1 && (
         <CardFooter className="flex justify-between items-center">
@@ -147,4 +149,3 @@ export default function RecordsTable({ records }: RecordsTableProps) {
     </>
   );
 }
-

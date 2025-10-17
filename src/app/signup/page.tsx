@@ -158,8 +158,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 py-12">
-      <Card className="w-full max-w-2xl mx-4">
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 py-12 px-4">
+      <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">GN Officer Registration</CardTitle>
           <CardDescription>Create your account to get started</CardDescription>

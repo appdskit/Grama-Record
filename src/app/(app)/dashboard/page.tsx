@@ -21,7 +21,7 @@ export default function DashboardPage() {
   const { data: officer, isLoading: officerLoading } = useDoc<Officer>(officerDocRef);
 
   const recordsQuery = useMemoFirebase(() => 
-    officer ? query(collection(firestore, 'death_registrations'), where('officerId', '==', officer.id)) : null,
+    (officer && firestore) ? query(collection(firestore, 'death_registrations'), where('officerId', '==', officer.id)) : null,
     [firestore, officer]
   );
   
@@ -33,7 +33,7 @@ export default function DashboardPage() {
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
 
-  if (isUserLoading || officerLoading || recordsLoading || divisionsLoading || officersLoading) {
+  if (isUserLoading || officerLoading) {
     return <div>Loading...</div>;
   }
   
@@ -49,7 +49,7 @@ export default function DashboardPage() {
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-1 h-auto md:h-10 md:grid-cols-3">
           <TabsTrigger value="profile">
             <UserIcon className="mr-2 h-4 w-4" />
             Profile

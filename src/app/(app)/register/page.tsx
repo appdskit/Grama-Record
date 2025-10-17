@@ -22,7 +22,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <DeathRegistrationform officer={officer} />
+      <DeathRegistrationForm officer={officer} />
     </div>
   );
 }

@@ -100,27 +100,27 @@ export default function OfficerProfile({ officer }: OfficerProfileProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div className="space-y-1">
             <p className="font-medium">Name</p>
-            <p className="text-muted-foreground">{officer.name}</p>
+            <p className="text-muted-foreground break-words">{officer.name}</p>
           </div>
           <div className="space-y-1">
             <p className="font-medium">Email</p>
-            <p className="text-muted-foreground">{officer.email}</p>
+            <p className="text-muted-foreground break-words">{officer.email}</p>
           </div>
           <div className="space-y-1">
             <p className="font-medium">Mobile</p>
-            <p className="text-muted-foreground">{officer.mobile}</p>
+            <p className="text-muted-foreground break-words">{officer.mobile}</p>
           </div>
           <div className="space-y-1">
             <p className="font-medium">Main Division</p>
-            <p className="text-muted-foreground">{getDivisionName(officer.mainDivisionId, 'main')}</p>
+            <p className="text-muted-foreground break-words">{getDivisionName(officer.mainDivisionId, 'main')}</p>
           </div>
           <div className="space-y-1">
             <p className="font-medium">Own GN Division</p>
-            <p className="text-muted-foreground">{getDivisionName(officer.gnDivisionId, 'gn')}</p>
+            <p className="text-muted-foreground break-words">{getDivisionName(officer.gnDivisionId, 'gn')}</p>
           </div>
           <div className="space-y-1">
             <p className="font-medium">Acting GN Division</p>
-            <p className="text-muted-foreground">{getDivisionName(officer.actingGnDivisionId, 'gn')}</p>
+            <p className="text-muted-foreground break-words">{getDivisionName(officer.actingGnDivisionId, 'gn')}</p>
           </div>
         </div>
         
@@ -161,7 +161,7 @@ export default function OfficerProfile({ officer }: OfficerProfileProps) {
                   </FormItem>
                 )}
               />
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Button type="submit">Save Acting Division</Button>
                 <Button variant="outline" onClick={() => setIsEditing(false)}>Cancel</Button>
               </div>
@@ -170,7 +170,7 @@ export default function OfficerProfile({ officer }: OfficerProfileProps) {
         )}
         
         {!isEditing && (
-            <div className="flex gap-2 pt-4 border-t">
+            <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
                 <Button onClick={() => setIsEditing(true)}>
                     {officer.actingGnDivisionId ? 'Change Acting Division' : 'Add Acting Division'}
                 </Button>

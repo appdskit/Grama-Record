@@ -73,7 +73,7 @@ export default function OfficersPage() {
   };
 
   if (officersLoading) {
-    return <div>Loading officers...</div>;
+    return <div className="flex h-screen items-center justify-center"><div>Loading officers...</div></div>;
   }
   
   return (
@@ -84,8 +84,8 @@ export default function OfficersPage() {
         <CardHeader>
           <CardTitle>Filters</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          <div className="relative md:col-span-1">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               placeholder="Search by name or email..."
@@ -112,38 +112,40 @@ export default function OfficersPage() {
       
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Mobile</TableHead>
-                <TableHead>Main Division</TableHead>
-                <TableHead>GN Division</TableHead>
-                <TableHead>Acting Division</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedOfficers.length > 0 ? (
-                paginatedOfficers.map((officer) => (
-                  <TableRow key={officer.id}>
-                    <TableCell className="font-medium">{officer.name}</TableCell>
-                    <TableCell>{officer.email}</TableCell>
-                    <TableCell>{officer.mobile}</TableCell>
-                    <TableCell>{getDivisionName(officer.mainDivisionId, 'main')}</TableCell>
-                    <TableCell>{getDivisionName(officer.gnDivisionId, 'gn')}</TableCell>
-                     <TableCell>{officer.actingGnDivisionId ? getDivisionName(officer.actingGnDivisionId, 'gn') : 'N/A'}</TableCell>
-                  </TableRow>
-                ))
-              ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
-                    No officers found.
-                  </TableCell>
+                  <TableHead>Name</TableHead>
+                  <TableHead className="hidden sm:table-cell">Email</TableHead>
+                  <TableHead className="hidden md:table-cell">Mobile</TableHead>
+                  <TableHead>Main Division</TableHead>
+                  <TableHead>GN Division</TableHead>
+                  <TableHead>Acting Division</TableHead>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {paginatedOfficers.length > 0 ? (
+                  paginatedOfficers.map((officer) => (
+                    <TableRow key={officer.id}>
+                      <TableCell className="font-medium">{officer.name}</TableCell>
+                      <TableCell className="hidden sm:table-cell">{officer.email}</TableCell>
+                      <TableCell className="hidden md:table-cell">{officer.mobile}</TableCell>
+                      <TableCell>{getDivisionName(officer.mainDivisionId, 'main')}</TableCell>
+                      <TableCell>{getDivisionName(officer.gnDivisionId, 'gn')}</TableCell>
+                      <TableCell>{officer.actingGnDivisionId ? getDivisionName(officer.actingGnDivisionId, 'gn') : 'N/A'}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                      No officers found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
         {totalPages > 1 && (
           <CardFooter className="flex justify-between items-center border-t pt-4">

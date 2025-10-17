@@ -45,7 +45,6 @@ export default function AdminDashboardPage() {
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
-
   useEffect(() => {
     if (!isUserLoading && (!user || user.email !== "aswesumakalmunai@gmail.com")) {
       router.push('/login');
@@ -78,7 +77,7 @@ export default function AdminDashboardPage() {
   }, [records, filteredRecords]);
 
   if (isUserLoading || recordsLoading || divisionsLoading || officersLoading) {
-    return <div>Loading...</div>
+    return <div className="flex h-screen items-center justify-center"><div>Loading...</div></div>;
   }
   
   if (!user || user.email !== "aswesumakalmunai@gmail.com") {
@@ -96,7 +95,7 @@ export default function AdminDashboardPage() {
         <CardHeader>
           <CardTitle>Filter</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
           <Select value={divisionFilter} onValueChange={setDivisionFilter}>
             <SelectTrigger>
               <SelectValue placeholder="Division" />
@@ -173,9 +172,9 @@ export default function AdminDashboardPage() {
       
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <RecordsTable records={filteredRecords.slice(0, 5)} divisions={divisions || []} />
+          <RecordsTable records={filteredRecords.slice(0, 5)} />
         </div>
-        <DivisionChart records={filteredRecords} divisions={divisions || []} />
+        <DivisionChart records={filteredRecords} />
       </div>
     </div>
   );
