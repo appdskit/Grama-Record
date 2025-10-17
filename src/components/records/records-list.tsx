@@ -99,9 +99,60 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
   );
   
   const handleBulkPrint = () => {
-    // In a real app, this would trigger a bulk print of the filtered records
-    console.log("Printing:", filteredRecords);
-    alert("Bulk print functionality not implemented yet.");
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      const tableHtml = `
+        <html>
+          <head>
+            <title>Print Records</title>
+            <style>
+              body { font-family: sans-serif; }
+              table { width: 100%; border-collapse: collapse; }
+              th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+              th { background-color: #f2f2f2; }
+              @media print {
+                body { -webkit-print-color-adjust: exact; }
+              }
+            </style>
+          </head>
+          <body>
+            <h1>Filtered Records</h1>
+            <table>
+              <thead>
+                <tr>
+                  <th>${t('deceasedName')}</th>
+                  <th>${t('division')}</th>
+                  <th>${t('officer')}</th>
+                  <th>${t('dateOfDeath')}</th>
+                  <th>${t('status')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredRecords.map(record => `
+                  <tr>
+                    <td>${record.beneficiaryName}</td>
+                    <td>${getDivisionName(record.divisionId)}</td>
+                    <td>${record.officerName}</td>
+                    <td>${format(new Date(record.dateOfDeath), "dd MMM yyyy")}</td>
+                    <td>${record.status}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <script>
+              window.onload = function() {
+                window.print();
+                window.onafterprint = function() {
+                  window.close();
+                }
+              }
+            </script>
+          </body>
+        </html>
+      `;
+      printWindow.document.write(tableHtml);
+      printWindow.document.close();
+    }
   }
   
   const handleViewClick = (record: DeathRecord) => {
@@ -118,7 +169,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
         <h1 className="text-3xl font-bold tracking-tight">
           {isHistoryView ? "Submission History" : t("searchRecords")}
         </h1>
-        <Button onClick={handleBulkPrint} className="w-full sm:w-auto">
+        <Button onClick={handleBulkPrint} className="w-full sm:w-auto" disabled={filteredRecords.length === 0}>
           <Printer className="mr-2 h-4 w-4" />
           Bulk Print
         </Button>
