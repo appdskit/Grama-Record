@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,11 +11,15 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarFooter,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
+import { useUser } from "@/firebase";
 
 export default function SidebarNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
+  const { user } = useUser();
 
   const menuItems = [
     {
@@ -33,6 +38,8 @@ export default function SidebarNav() {
       icon: Database,
     },
   ];
+
+  const userRole = user?.email === "aswesumakalmunai@gmail.com" ? "Admin" : "GN Officer";
 
   return (
     <>
@@ -71,6 +78,13 @@ export default function SidebarNav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
+      <SidebarSeparator />
+      <SidebarFooter className="p-4 text-sm text-sidebar-foreground/80">
+        <div className="flex flex-col">
+          <span className="font-semibold">{userRole}</span>
+          <span>{user?.email}</span>
+        </div>
+      </SidebarFooter>
     </>
   );
 }

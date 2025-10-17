@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { ReactNode } from "react";
@@ -7,11 +8,12 @@ import Header from "@/components/layout/header";
 import { useUser } from "@/firebase";
 import Link from "next/link";
 import { Users, LayoutDashboard, Database, UserPlus } from "lucide-react";
-import { SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from "@/components/ui/sidebar";
 
 
 function AdminSidebarNav() {
   const pathname = usePathname();
+  const { user } = useUser();
   const menuItems = [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/officers", label: "GN Officers", icon: Users },
@@ -55,6 +57,13 @@ function AdminSidebarNav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
+       <SidebarSeparator />
+      <SidebarFooter className="p-4 text-sm text-sidebar-foreground/80">
+        <div className="flex flex-col">
+          <span className="font-semibold">Admin</span>
+          <span>{user?.email}</span>
+        </div>
+      </SidebarFooter>
     </>
   );
 }
