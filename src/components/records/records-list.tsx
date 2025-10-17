@@ -1,0 +1,235 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { DateRange } from "react-day-picker";
+import { format, subDays } from "date-fns";
+import { useLanguage } from "@/hooks/use-language";
+import type { DeathRecord, Division, Officer } from "@/lib/types";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon, Search } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+
+type RecordsListProps = {
+  initialRecords: DeathRecord[];
+  divisions: Division[];
+  officers: Officer[];
+};
+
+const getStatusVariant = (status: DeathRecord["status"]) => {
+  switch (status) {
+    case "Submitted":
+      return "secondary";
+    case "Reviewed":
+      return "default";
+    case "Printed":
+      return "outline";
+    default:
+      return "default";
+  }
+};
+
+export default function RecordsList({ initialRecords, divisions, officers }: RecordsListProps) {
+  const { t } = useLanguage();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [officerFilter, setOfficerFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
+  const [currentPage, setCurrentPage] = useState(1);
+  const recordsPerPage = 10;
+
+  const filteredRecords = useMemo(() => {
+    return initialRecords.filter((record) => {
+      const searchMatch =
+        searchTerm === "" ||
+        record.deceasedName.toLowerCase().includes(searchTerm.toLowerCase());
+
+      const recordDate = new Date(record.dateOfDeath);
+      const isAfterFrom = dateRange?.from ? recordDate >= dateRange.from : true;
+      const isBeforeTo = dateRange?.to ? recordDate <= dateRange.to : true;
+      const inDateRange = isAfterFrom && isBeforeTo;
+
+      const matchesDivision = divisionFilter === "all" || record.divisionId === divisionFilter;
+      const matchesOfficer = officerFilter === "all" || record.officerId === officerFilter;
+      const matchesStatus = statusFilter === "all" || record.status === statusFilter;
+
+      return searchMatch && inDateRange && matchesDivision && matchesOfficer && matchesStatus;
+    });
+  }, [searchTerm, dateRange, divisionFilter, officerFilter, statusFilter, initialRecords]);
+  
+  const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
+  const paginatedRecords = filteredRecords.slice(
+    (currentPage - 1) * recordsPerPage,
+    currentPage * recordsPerPage
+  );
+  
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">{t("searchRecords")}</h1>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("filter")}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          <div className="relative lg:col-span-2">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              placeholder={t("searchByName")}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("division")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("allDivisions")}</SelectItem>
+              {divisions.map((div) => (
+                <SelectItem key={div.id} value={div.id}>
+                  {div.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={officerFilter} onValueChange={setOfficerFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("officer")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("allOfficers")}</SelectItem>
+              {officers.map((off) => (
+                <SelectItem key={off.id} value={off.id}>
+                  {off.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant={"outline"} className="w-full justify-start text-left font-normal">
+                <CalendarIcon className="mr-2 h-4 w-4" />
+                {dateRange?.from ? (
+                  dateRange.to ? (
+                    <>
+                      {format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}
+                    </>
+                  ) : (
+                    format(dateRange.from, "LLL dd, y")
+                  )
+                ) : (
+                  <span>{t("dateOfDeath")}</span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                initialFocus
+                mode="range"
+                defaultMonth={dateRange?.from}
+                selected={dateRange}
+                onSelect={setDateRange}
+                numberOfMonths={2}
+              />
+            </PopoverContent>
+          </Popover>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("deceasedName")}</TableHead>
+                <TableHead>{t("division")}</TableHead>
+                <TableHead>{t("officer")}</TableHead>
+                <TableHead>{t("dateOfDeath")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead className="text-right"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {paginatedRecords.length > 0 ? (
+                paginatedRecords.map((record) => (
+                  <TableRow key={record.id}>
+                    <TableCell className="font-medium">{record.deceasedName}</TableCell>
+                    <TableCell>{divisions.find(d => d.id === record.divisionId)?.name}</TableCell>
+                    <TableCell>{record.officerName}</TableCell>
+                    <TableCell>{format(new Date(record.dateOfDeath), "dd MMM yyyy")}</TableCell>
+                    <TableCell>
+                       <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm">
+                        {t("view")}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-24 text-center">
+                    {t("noResults")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+        {totalPages > 1 && (
+        <CardFooter className="flex justify-between items-center border-t pt-4">
+            <span className="text-sm text-muted-foreground">
+              {t('page')} {currentPage} {t('of')} {totalPages}
+            </span>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              {t('previous')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              {t('next')}
+            </Button>
+          </div>
+        </CardFooter>
+      )}
+      </Card>
+    </div>
+  );
+}
