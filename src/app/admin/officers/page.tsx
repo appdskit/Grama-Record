@@ -66,7 +66,9 @@ export default function OfficersPage() {
     if (type === 'main') {
       return mainDivisions.find(d => d.id === id)?.name || id;
     }
+    // Find the main division that contains this gn division
     const mainDiv = mainDivisions.find(d => d.gnDivisions.some(gn => gn.id === id));
+    // Then find the gn division name within that main division
     return mainDiv?.gnDivisions.find(gn => gn.id === id)?.name || id;
   };
 
@@ -140,7 +142,7 @@ export default function OfficersPage() {
                   </TableCell>
                 </TableRow>
               )}
-            </Body>
+            </TableBody>
           </Table>
         </CardContent>
         {totalPages > 1 && (
