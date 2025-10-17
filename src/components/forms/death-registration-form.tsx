@@ -51,7 +51,7 @@ export default function DeathRegistrationForm() {
     successorNic: z.string().optional(),
     successorRelationship: z.string().optional(),
     successorContact: z.string().optional(),
-    successorRemarks: z.string().optional(),
+    remarks: z.string().optional(),
   }).refine(data => {
     if (data.hasSuccessor) {
       return !!data.successorName && !!data.successorAddress && !!data.successorNic && !!data.successorRelationship && !!data.successorContact;
@@ -318,19 +318,6 @@ export default function DeathRegistrationForm() {
                       )}
                     />
                   </div>
-                   <FormField
-                    control={form.control}
-                    name="successorRemarks"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("successorRemarks")}</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder={t("successorRemarks")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                 </div>
               )}
             </div>
@@ -340,6 +327,19 @@ export default function DeathRegistrationForm() {
             {/* Section 3: Submission */}
             <div className="space-y-4">
               <h3 className="text-lg font-medium">{t("submission")}</h3>
+               <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("remarks")}</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder={t("remarks")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <p className="text-sm text-muted-foreground">{t("submitPrompt")}</p>
               <Button type="submit" className="w-full md:w-auto">{t("submitRegistration")}</Button>
             </div>
