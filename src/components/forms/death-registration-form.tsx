@@ -30,10 +30,14 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useFirestore } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection } from "firebase/firestore";
 
 export default function DeathRegistrationForm() {
   const { t } = useLanguage();
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const formSchema = z.object({
     hhNumber: z.string().min(1, { message: "HH Number is required." }),
@@ -72,7 +76,18 @@ export default function DeathRegistrationForm() {
   const hasSuccessor = form.watch("hasSuccessor");
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    const collectionRef = collection(firestore, 'death_registrations');
+    addDocumentNonBlocking(collectionRef, {
+      ...values,
+      dateOfDeath: values.dateOfDeath.toISOString(),
+      status: 'Submitted',
+      submissionDate: new Date().toISOString(),
+      // These are placeholders and should be replaced with actual data
+      divisionId: 'div-01',
+      officerId: 'off-001',
+      officerName: 'K. Sivalingam'
+    });
+
     toast({
       title: "Registration Submitted",
       description: `Record for ${values.beneficiaryName} has been successfully submitted.`,

@@ -1,0 +1,209 @@
+
+{
+  "entities": {
+    "DeathRegistration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DeathRegistration",
+      "type": "object",
+      "description": "Represents a death registration record for the Aswesuma welfare program.",
+      "properties": {
+        "hhNumber": {
+          "type": "string",
+          "description": "Household number of the beneficiary."
+        },
+        "nic": {
+          "type": "string",
+          "description": "National Identity Card number of the beneficiary."
+        },
+        "beneficiaryName": {
+          "type": "string",
+          "description": "Name of the deceased beneficiary."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the beneficiary."
+        },
+        "selectedCategory": {
+          "type": "string",
+          "description": "Welfare category of the beneficiary.",
+          "enum": ["Severely Poor", "Poor", "Vulnerable", "Transient"]
+        },
+        "dateOfDeath": {
+          "type": "string",
+          "description": "Date of death of the beneficiary.",
+          "format": "date-time"
+        },
+        "deathCertificateNumber": {
+          "type": "string",
+          "description": "Official death certificate number (optional)."
+        },
+        "hasSuccessor": {
+          "type": "boolean",
+          "description": "Indicates if a successor has been appointed."
+        },
+        "successorName": {
+          "type": "string",
+          "description": "Name of the successor (if any)."
+        },
+        "successorAddress": {
+          "type": "string",
+          "description": "Address of the successor (if any)."
+        },
+        "successorNic": {
+          "type": "string",
+          "description": "NIC of the successor (if any)."
+        },
+        "successorRelationship": {
+          "type": "string",
+          "description": "Relationship of the successor to the deceased."
+        },
+        "successorContact": {
+          "type": "string",
+          "description": "Contact number of the successor (if any)."
+        },
+        "remarks": {
+          "type": "string",
+          "description": "Additional remarks or notes."
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "Date and time of submission.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the registration (e.g., Submitted, Reviewed, Printed)."
+        },
+        "divisionId": {
+          "type": "string",
+          "description": "ID of the administrative division."
+        },
+        "officerId": {
+          "type": "string",
+          "description": "ID of the officer handling the registration."
+        },
+        "officerName": {
+          "type": "string",
+          "description": "Name of the officer handling the registration."
+        }
+      },
+      "required": [
+        "hhNumber",
+        "nic",
+        "beneficiaryName",
+        "address",
+        "selectedCategory",
+        "dateOfDeath",
+        "hasSuccessor",
+        "submissionDate",
+        "status",
+        "divisionId",
+        "officerId",
+        "officerName"
+      ]
+    },
+    "GNDivision": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GNDivision",
+      "type": "object",
+      "description": "Represents a Grama Niladhari Division.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GN Division."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the GN Division."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Officer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Officer",
+      "type": "object",
+      "description": "Represents a Grama Niladhari Officer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Officer."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the Officer."
+        },
+        "divisionId": {
+          "type": "string",
+          "description": "ID of the division the officer belongs to."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "divisionId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/death_registrations/{deathRegistrationId}",
+        "definition": {
+          "entityName": "DeathRegistration",
+          "schema": {
+            "$ref": "#/backend/entities/DeathRegistration"
+          },
+          "description": "Stores death registration records for the Aswesuma program.",
+          "params": [
+            {
+              "name": "deathRegistrationId",
+              "description": "Unique identifier for the death registration record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gn_divisions/{gnDivisionId}",
+        "definition": {
+          "entityName": "GNDivision",
+          "schema": {
+            "$ref": "#/backend/entities/GNDivision"
+          },
+          "description": "Stores GN division data.",
+          "params": [
+            {
+              "name": "gnDivisionId",
+              "description": "Unique identifier for the GN Division."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/officers/{officerId}",
+        "definition": {
+          "entityName": "Officer",
+          "schema": {
+            "$ref": "#/backend/entities/Officer"
+          },
+          "description": "Stores officer data.",
+          "params": [
+            {
+              "name": "officerId",
+              "description": "Unique identifier for the Officer."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage death registrations for the Aswesuma welfare program. The structure separates registrations, divisions, and officers into their own collections for clarity and scalability. The DeathRegistration documents contain all necessary information, including optional successor details, to process the benefit transfer."
+  }
+}

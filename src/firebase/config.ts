@@ -1,8 +1,10 @@
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 export const firebaseConfig = {
-  "projectId": "studio-6030307890-63a04",
-  "appId": "1:372732026059:web:97e6864e27fc26f2be8f4e",
-  "apiKey": "AIzaSyDF-rbK3yyHGUEqePmWcl4Y_oLS3fs-LUs",
-  "authDomain": "studio-6030307890-63a04.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "372732026059"
+  apiKey: "AIzaSyCdsgQ5wsTV9ndRDZ3rM5wp7VYQgxvR4TQ",
+  authDomain: "dskgnrecord.firebaseapp.com",
+  projectId: "dskgnrecord",
+  storageBucket: "dskgnrecord.appspot.com",
+  messagingSenderId: "78174283657",
+  appId: "1:78174283657:web:b171e3191ec47940462358",
+  measurementId: "G-WPS2B99BWE"
 };
