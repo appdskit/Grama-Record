@@ -1,9 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { redirect } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import Header from "@/components/layout/header";
 import SidebarNav from "@/components/layout/sidebar-nav";
-import { auth } from '@/firebase/config'; // Adjust this import
 import { useUser } from "@/firebase";
 
 
@@ -11,7 +12,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
 
   if (isUserLoading) {
-    return <div>Loading...</div>; // Or a proper loading spinner
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div>Loading...</div>
+      </div>
+    );
   }
 
   if (!user) {
