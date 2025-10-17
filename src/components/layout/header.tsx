@@ -40,13 +40,20 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-      <div className="md:hidden">
-        <SidebarTrigger />
+      <div className="flex items-center flex-1">
+        <div className="md:hidden">
+            <SidebarTrigger />
+        </div>
+        <div className="hidden md:block">
+            {/* This is a placeholder so the title is centered */}
+        </div>
       </div>
-      <div className="flex-1">
-        <h1 className="hidden text-lg font-semibold md:block">{t("appName")}</h1>
+
+      <div className="flex-1 text-center">
+        <h1 className="text-lg font-semibold">{t("appName")}</h1>
       </div>
-      <div className="flex w-full items-center justify-end gap-4">
+
+      <div className="flex flex-1 items-center justify-end gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon">
