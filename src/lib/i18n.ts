@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    appName: 'Grama Record',
+    appName: 'Welfare benefit Board Aswesume Unit Divisional Secretariat Kalmunai',
     dashboard: 'Dashboard',
     newRegistration: 'New Registration',
     searchRecords: 'Search Records',
@@ -58,7 +58,7 @@ export const translations = {
     previous: 'Previous',
   },
   ta: {
-    appName: 'கிராமப் பதிவு',
+    appName: 'நலன்புரி நன்மைகள் சபை அஸ்வெசும அலகு பிரதேச செயலகம் கல்முனை',
     dashboard: 'แดชบอร์ด',
     newRegistration: 'புதிய பதிவு',
     searchRecords: 'பதிவுகளைத் தேடு',

@@ -50,7 +50,7 @@ export default function SidebarNav() {
             >
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
             </svg>
-          <span className="text-lg font-semibold text-sidebar-foreground">{t("appName")}</span>
+          <span className="text-lg font-semibold text-sidebar-foreground">Grama Record</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

@@ -43,7 +43,9 @@ export default function Header() {
       <div className="md:hidden">
         <SidebarTrigger />
       </div>
-      <h1 className="hidden text-lg font-semibold md:block">{t("appName")}</h1>
+      <div className="flex-1">
+        <h1 className="hidden text-lg font-semibold md:block">{t("appName")}</h1>
+      </div>
       <div className="flex w-full items-center justify-end gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
