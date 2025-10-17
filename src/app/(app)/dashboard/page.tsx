@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { format, subDays } from 'date-fns';
+import { useFirestore, useCollection } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
-import { records, divisions, officers } from '@/lib/data';
 import type { DeathRecord } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import StatsCards from '@/components/dashboard/stats-cards';
@@ -25,6 +26,8 @@ import {
 
 export default function DashboardPage() {
   const { t } = useLanguage();
+  const firestore = useFirestore();
+
   const [divisionFilter, setDivisionFilter] = useState<string>('all');
   const [officerFilter, setOfficerFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -33,7 +36,17 @@ export default function DashboardPage() {
     to: new Date(),
   });
 
+  const recordsQuery = useMemo(() => collection(firestore, 'death_registrations'), [firestore]);
+  const divisionsQuery = useMemo(() => collection(firestore, 'gn_divisions'), [firestore]);
+  const officersQuery = useMemo(() => collection(firestore, 'officers'), [firestore]);
+
+  const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
+  const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
+  const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
+
+
   const filteredRecords = useMemo(() => {
+    if (!records) return [];
     return records.filter((record) => {
       const recordDate = new Date(record.dateOfDeath);
       const isAfterFrom = dateRange?.from ? recordDate >= dateRange.from : true;
@@ -46,15 +59,20 @@ export default function DashboardPage() {
       
       return inDateRange && matchesDivision && matchesOfficer && matchesStatus;
     });
-  }, [divisionFilter, officerFilter, statusFilter, dateRange]);
+  }, [records, divisionFilter, officerFilter, statusFilter, dateRange]);
 
   const stats = useMemo(() => {
-    const total = records.length; // Total from all time
+    if (!records) return { total: 0, submitted: 0, reviewed: 0, printed: 0 };
+    const total = records.length;
     const reviewed = filteredRecords.filter((r) => r.status === 'Reviewed').length;
     const printed = filteredRecords.filter((r) => r.status === 'Printed').length;
     const submitted = filteredRecords.filter((r) => r.status === 'Submitted').length;
     return { total, submitted, reviewed, printed };
-  }, [filteredRecords]);
+  }, [records, filteredRecords]);
+
+  if (recordsLoading || divisionsLoading || officersLoading) {
+    return <div>Loading...</div>
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -74,7 +92,7 @@ export default function DashboardPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t('allDivisions')}</SelectItem>
-              {divisions.map((div) => (
+              {divisions?.map((div) => (
                 <SelectItem key={div.id} value={div.id}>
                   {div.name}
                 </SelectItem>
@@ -87,7 +105,7 @@ export default function DashboardPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t('allOfficers')}</SelectItem>
-              {officers.map((off) => (
+              {officers?.map((off) => (
                 <SelectItem key={off.id} value={off.id}>
                   {off.name}
                 </SelectItem>
@@ -144,9 +162,9 @@ export default function DashboardPage() {
       
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <RecordsTable records={filteredRecords.slice(0, 5)} />
+          <RecordsTable records={filteredRecords.slice(0, 5)} divisions={divisions || []} />
         </div>
-        <DivisionChart records={filteredRecords} />
+        <DivisionChart records={filteredRecords} divisions={divisions || []} />
       </div>
     </div>
   );

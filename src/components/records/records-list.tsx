@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { format, subDays } from "date-fns";
+import { format } from "date-fns";
 import { useLanguage } from "@/hooks/use-language";
 import type { DeathRecord, Division, Officer } from "@/lib/types";
 import {
@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Search } from "lucide-react";
+import { CalendarIcon, Search, Download } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 
 type RecordsListProps = {
@@ -67,7 +67,7 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
     return initialRecords.filter((record) => {
       const searchMatch =
         searchTerm === "" ||
-        record.deceasedName.toLowerCase().includes(searchTerm.toLowerCase());
+        record.beneficiaryName.toLowerCase().includes(searchTerm.toLowerCase());
 
       const recordDate = new Date(record.dateOfDeath);
       const isAfterFrom = dateRange?.from ? recordDate >= dateRange.from : true;
@@ -88,10 +88,20 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
     currentPage * recordsPerPage
   );
   
+  const handleDownload = () => {
+    // In a real app, this would trigger a CSV or PDF download of the filtered records
+    console.log("Downloading:", filteredRecords);
+    alert("Download functionality not implemented yet.");
+  }
+
   return (
     <div className="space-y-8">
-      <div>
+       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold tracking-tight">{t("searchRecords")}</h1>
+        <Button onClick={handleDownload}>
+          <Download className="mr-2 h-4 w-4" />
+          Download
+        </Button>
       </div>
       <Card>
         <CardHeader>
@@ -180,7 +190,7 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
               {paginatedRecords.length > 0 ? (
                 paginatedRecords.map((record) => (
                   <TableRow key={record.id}>
-                    <TableCell className="font-medium">{record.deceasedName}</TableCell>
+                    <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
                     <TableCell>{divisions.find(d => d.id === record.divisionId)?.name}</TableCell>
                     <TableCell>{record.officerName}</TableCell>
                     <TableCell>{format(new Date(record.dateOfDeath), "dd MMM yyyy")}</TableCell>

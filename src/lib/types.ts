@@ -1,33 +1,44 @@
 export type DeathRecord = {
   id: string;
-  deceasedName: string;
+  beneficiaryName: string;
   address: string;
   dateOfDeath: string;
-  gender: 'Male' | 'Female' | 'Other';
-  age: number;
-  causeOfDeath: string;
-  placeOfDeath: 'Home' | 'Hospital' | 'Other';
-  informantName: string;
-  informantAddress: string;
   divisionId: string;
   officerId: string;
   officerName: string;
   submissionDate: string;
   status: 'Submitted' | 'Reviewed' | 'Printed';
-  files: {
-    deathConfirmation: string;
-    idCopy?: string;
-    other?: string;
-  };
+  hhNumber: string;
+  nic: string;
+  selectedCategory: "Severely Poor" | "Poor" | "Vulnerable" | "Transient";
+  deathCertificateNumber?: string;
+  hasSuccessor: boolean;
+  successorName?: string;
+  successorAddress?: string;
+  successorNic?: string;
+  successorRelationship?: string;
+  successorContact?: string;
+  remarks?: string;
 };
 
 export type Division = {
   id: string;
   name: string;
+  mainDivision: string;
 };
 
 export type Officer = {
+  id: string; // This will be the Firebase Auth UID
+  name: string;
+  email: string;
+  mobile: string;
+  mainDivisionId: string; // e.g. 'Kalmunai', 'Natpatimunai', 'Maruthamunai'
+  gnDivisionId: string;   // The specific GN division ID
+  actingGnDivisionId?: string; // Optional acting division
+};
+
+export type MainDivision = {
   id: string;
   name: string;
-  divisionId: string;
-};
+  gnDivisions: { id: string; name: string }[];
+}

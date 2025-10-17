@@ -28,6 +28,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLanguage } from "@/hooks/use-language";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 
 export default function Header() {
   // A dummy implementation of useTheme as the full implementation is out of scope.
@@ -37,6 +40,14 @@ export default function Header() {
   };
   const { language, setLanguage, t } = useLanguage();
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
 
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -98,9 +109,9 @@ export default function Header() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">K. Sivalingam</p>
+                <p className="text-sm font-medium leading-none">{auth.currentUser?.displayName || 'User'}</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  k.sivalingam@example.com
+                  {auth.currentUser?.email}
                 </p>
               </div>
             </DropdownMenuLabel>
@@ -114,7 +125,7 @@ export default function Header() {
               <span>{t("settings")}</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               <span>{t("logout")}</span>
             </DropdownMenuItem>

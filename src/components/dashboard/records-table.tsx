@@ -19,12 +19,13 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { DeathRecord } from '@/lib/types';
+import type { DeathRecord, Division } from '@/lib/types';
 import { useState } from 'react';
 import { format } from 'date-fns';
 
 type RecordsTableProps = {
   records: DeathRecord[];
+  divisions: Division[];
 };
 
 const getStatusVariant = (status: DeathRecord['status']) => {
@@ -40,7 +41,7 @@ const getStatusVariant = (status: DeathRecord['status']) => {
   }
 };
 
-export default function RecordsTable({ records }: RecordsTableProps) {
+export default function RecordsTable({ records, divisions }: RecordsTableProps) {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 5;
@@ -50,6 +51,10 @@ export default function RecordsTable({ records }: RecordsTableProps) {
     currentPage * recordsPerPage
   );
   const totalPages = Math.ceil(records.length / recordsPerPage);
+
+  const getDivisionName = (divisionId: string) => {
+    return divisions.find(d => d.id === divisionId)?.name || divisionId;
+  }
 
   return (
     <Card>
@@ -72,8 +77,8 @@ export default function RecordsTable({ records }: RecordsTableProps) {
             {records.length > 0 ? (
               paginatedRecords.map((record) => (
                 <TableRow key={record.id}>
-                  <TableCell className="font-medium">{record.deceasedName}</TableCell>
-                  <TableCell className="hidden md:table-cell">{record.divisionId.replace('div-', 'Division ')}</TableCell>
+                  <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
+                  <TableCell className="hidden md:table-cell">{getDivisionName(record.divisionId)}</TableCell>
                   <TableCell className="hidden lg:table-cell">{format(new Date(record.dateOfDeath), 'dd MMM yyyy')}</TableCell>
                   <TableCell>
                     <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>

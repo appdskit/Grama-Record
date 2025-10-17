@@ -4,23 +4,24 @@ import { useMemo } from 'react';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/hooks/use-language';
-import { divisions } from '@/lib/data';
-import type { DeathRecord } from '@/lib/types';
+import type { DeathRecord, Division } from '@/lib/types';
 
 type DivisionChartProps = {
   records: DeathRecord[];
+  divisions: Division[];
 };
 
-export default function DivisionChart({ records }: DivisionChartProps) {
+export default function DivisionChart({ records, divisions }: DivisionChartProps) {
   const { t } = useLanguage();
 
   const chartData = useMemo(() => {
+    if (!divisions || !records) return [];
     const counts = divisions.map(div => ({
       name: div.name,
       total: records.filter(rec => rec.divisionId === div.id).length,
     }));
     return counts.filter(c => c.total > 0);
-  }, [records]);
+  }, [records, divisions]);
 
   if (chartData.length === 0) {
     return (
