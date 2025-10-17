@@ -1,6 +1,8 @@
 export const translations = {
   en: {
-    appName: 'Welfare benefit Board Aswesume Unit Divisional Secretariat Kalmunai',
+    appName: 'Welfare benefit Board Aswesume Unit',
+    appNameLine2: 'Divisional Secretariat Kalmunai',
+    appNameMobile: 'Aswesume Unit - Kalmunai',
     dashboard: 'Dashboard',
     newRegistration: 'New Registration',
     searchRecords: 'Search Records',
@@ -58,7 +60,9 @@ export const translations = {
     previous: 'Previous',
   },
   ta: {
-    appName: 'நலன்புரி நன்மைகள் சபை அஸ்வெசும அலகு பிரதேச செயலகம் கல்முனை',
+    appName: 'நலன்புரி நன்மைகள் சபை அஸ்வெசும அலகு',
+    appNameLine2: 'பிரதேச செயலகம் கல்முனை',
+    appNameMobile: 'அஸ்வெசும அலகு - கல்முனை',
     dashboard: 'แดชบอร์ด',
     newRegistration: 'புதிய பதிவு',
     searchRecords: 'பதிவுகளைத் தேடு',

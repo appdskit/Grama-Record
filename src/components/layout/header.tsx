@@ -39,7 +39,7 @@ export default function Header() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
+    <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <div className="flex items-center flex-1">
         <div className="md:hidden">
             <SidebarTrigger />
@@ -50,7 +50,14 @@ export default function Header() {
       </div>
 
       <div className="flex-1 text-center">
-        <h1 className="text-lg font-semibold">{t("appName")}</h1>
+        <h1 className="text-lg font-semibold hidden md:block">
+          {t('appName')}
+          <br />
+          {t('appNameLine2')}
+        </h1>
+        <h1 className="text-base font-semibold md:hidden">
+          {t('appNameMobile')}
+        </h1>
       </div>
 
       <div className="flex flex-1 items-center justify-end gap-4">
