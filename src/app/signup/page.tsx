@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -81,9 +82,11 @@ export default function SignupPage() {
   }, [selectedMainDivision, isAdminSignup]);
   
   // Set admin password if email matches
-  if (isAdminSignup && form.getValues("password") !== adminPassword) {
-    form.setValue("password", adminPassword, { shouldValidate: true });
-  }
+  useEffect(() => {
+    if (isAdminSignup) {
+      form.setValue("password", adminPassword, { shouldValidate: true });
+    }
+  }, [isAdminSignup, form]);
 
   const onSubmit = async (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
@@ -160,7 +163,7 @@ export default function SignupPage() {
                     <FormItem>
                       <FormLabel>Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your full name" {...field} />
+                        <Input placeholder={isAdminSignup ? 'Aswesume Admin' : 'Your full name'} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
