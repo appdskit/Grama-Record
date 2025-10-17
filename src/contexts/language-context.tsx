@@ -13,19 +13,18 @@ export const LanguageContext = createContext<LanguageContextType | undefined>(un
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
-  const [mounted, setMounted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    setIsClient(true);
   }, []);
 
-
   const t = useCallback((key: keyof (typeof translations)['en']): string => {
-    // Until the component is mounted, always render with the default language ('en')
-    // to ensure server and initial client render match.
-    const lang = mounted ? language : 'en';
-    return translations[lang][key] || translations['en'][key];
-  }, [language, mounted]);
+    // On the server and during initial client render, always use 'en' to prevent mismatch.
+    // After hydration, use the actual client-side language state.
+    const langToUse = isClient ? language : 'en';
+    return translations[langToUse][key] || translations['en'][key];
+  }, [language, isClient]);
 
   const value = useMemo(() => ({
     language,
