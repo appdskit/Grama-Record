@@ -39,17 +39,42 @@ import {
 import Link from "next/link";
 import { mainDivisions } from "@/lib/divisions-data";
 
+const adminEmail = "aswesumakalmunai@gmail.com";
+const adminPassword = "Aswasume@1";
+
 const signupSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-  mobile: z.string().regex(/^\d{10}$/, { message: "Mobile number must be 10 digits." }),
-  mainDivision: z.string().min(1, { message: "Please select a main division." }),
-  gnDivision: z.string().min(1, { message: "Please select a GN division." }),
+  mobile: z.string().optional(),
+  mainDivision: z.string().optional(),
+  gnDivision: z.string().optional(),
+}).refine((data) => {
+    if (data.email !== adminEmail) {
+        return /^\d{10}$/.test(data.mobile || "");
+    }
+    return true;
+}, {
+    message: "Mobile number must be 10 digits.",
+    path: ["mobile"],
+}).refine((data) => {
+    if (data.email !== adminEmail) {
+        return !!data.mainDivision;
+    }
+    return true;
+}, {
+    message: "Please select a main division.",
+    path: ["mainDivision"],
+}).refine((data) => {
+    if (data.email !== adminEmail) {
+        return !!data.gnDivision;
+    }
+    return true;
+}, {
+    message: "Please select a GN division.",
+    path: ["gnDivision"],
 });
 
-const adminEmail = "aswesumakalmunai@gmail.com";
-const adminPassword = "Aswasume@1";
 
 export default function SignupPage() {
   const { t } = useLanguage();
@@ -81,10 +106,10 @@ export default function SignupPage() {
     return mainDivision ? mainDivision.gnDivisions : [];
   }, [selectedMainDivision, isAdminSignup]);
   
-  // Set admin password if email matches
   useEffect(() => {
     if (isAdminSignup) {
       form.setValue("password", adminPassword, { shouldValidate: true });
+      form.setValue("name", "Aswesume Admin", { shouldValidate: true });
     }
   }, [isAdminSignup, form]);
 
