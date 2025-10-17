@@ -46,8 +46,8 @@ export default function OfficersPage() {
     return officers.filter((officer) => {
       const searchMatch =
         searchTerm === "" ||
-        officer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        officer.email.toLowerCase().includes(searchTerm.toLowerCase());
+        (officer.name && officer.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (officer.email && officer.email.toLowerCase().includes(searchTerm.toLowerCase()));
 
       const divisionMatch = divisionFilter === 'all' || officer.mainDivisionId === divisionFilter;
       
@@ -55,7 +55,7 @@ export default function OfficersPage() {
     });
   }, [searchTerm, divisionFilter, officers]);
 
-  const totalPages = Math.ceil(filteredOfficers.length / recordsPerPage);
+  const totalPages = Math.ceil((filteredOfficers?.length || 0) / recordsPerPage);
   const paginatedOfficers = filteredOfficers.slice(
     (currentPage - 1) * recordsPerPage,
     currentPage * recordsPerPage
@@ -65,9 +65,10 @@ export default function OfficersPage() {
     if (type === 'main') {
       return mainDivisions.find(d => d.id === id)?.name || id;
     }
+    // This logic might be incorrect if gnDivisionId is not globally unique
     const mainDiv = mainDivisions.find(d => d.gnDivisions.some(gn => gn.id === id));
     return mainDiv?.gnDivisions.find(gn => gn.id === id)?.name || id;
-  }
+  };
 
   if (officersLoading) {
     return <div>Loading officers...</div>;
@@ -139,7 +140,7 @@ export default function OfficersPage() {
                   </TableCell>
                 </TableRow>
               )}
-            </TableBody>
+            </Body>
           </Table>
         </CardContent>
         {totalPages > 1 && (

@@ -24,7 +24,6 @@ export type DeathRecord = {
 export type Division = {
   id: string;
   name: string;
-  mainDivision: string;
 };
 
 export type Officer = {
