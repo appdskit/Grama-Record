@@ -33,7 +33,7 @@ export type Officer = {
   mobile: string;
   mainDivisionId: string; // e.g. 'Kalmunai', 'Natpatimunai', 'Maruthamunai'
   gnDivisionId: string;   // The specific GN division ID
-  actingGnDivisionId?: string; // Optional acting division
+  actingGnDivisionId?: string | null; // Optional acting division
 };
 
 export type MainDivision = {

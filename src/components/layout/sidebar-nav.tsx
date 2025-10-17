@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Database, FilePlus, LayoutDashboard, LogOut } from "lucide-react";
+import { Database, LayoutDashboard, LogOut } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import {
   SidebarHeader,
@@ -35,11 +35,6 @@ export default function SidebarNav() {
       href: "/dashboard",
       label: t("dashboard"),
       icon: LayoutDashboard,
-    },
-    {
-      href: "/register",
-      label: t("newRegistration"),
-      icon: FilePlus,
     },
     {
       href: "/records",
@@ -75,7 +70,7 @@ export default function SidebarNav() {
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.startsWith(item.href)}
                 tooltip={{ children: item.label, side: "right", align: "center" }}
               >
                 <Link href={item.href}>

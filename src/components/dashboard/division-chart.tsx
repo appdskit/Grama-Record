@@ -5,23 +5,26 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recha
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useLanguage } from '@/hooks/use-language';
 import type { DeathRecord, Division } from '@/lib/types';
+import { mainDivisions } from '@/lib/divisions-data';
 
 type DivisionChartProps = {
   records: DeathRecord[];
-  divisions: Division[];
 };
 
-export default function DivisionChart({ records, divisions }: DivisionChartProps) {
+export default function DivisionChart({ records }: DivisionChartProps) {
   const { t } = useLanguage();
 
+  const allGnDivisions = mainDivisions.flatMap(md => md.gnDivisions);
+
   const chartData = useMemo(() => {
-    if (!divisions || !records) return [];
-    const counts = divisions.map(div => ({
+    if (!allGnDivisions || !records) return [];
+    
+    const counts = allGnDivisions.map(div => ({
       name: div.name,
       total: records.filter(rec => rec.divisionId === div.id).length,
     }));
     return counts.filter(c => c.total > 0);
-  }, [records, divisions]);
+  }, [records, allGnDivisions]);
 
   if (chartData.length === 0) {
     return (

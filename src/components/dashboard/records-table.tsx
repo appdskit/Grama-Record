@@ -19,13 +19,13 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { DeathRecord, Division } from '@/lib/types';
+import type { DeathRecord } from '@/lib/types';
 import { useState } from 'react';
 import { format } from 'date-fns';
+import { mainDivisions } from '@/lib/divisions-data';
 
 type RecordsTableProps = {
   records: DeathRecord[];
-  divisions: Division[];
 };
 
 const getStatusVariant = (status: DeathRecord['status']) => {
@@ -41,7 +41,7 @@ const getStatusVariant = (status: DeathRecord['status']) => {
   }
 };
 
-export default function RecordsTable({ records, divisions }: RecordsTableProps) {
+export default function RecordsTable({ records }: RecordsTableProps) {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 5;
@@ -52,8 +52,9 @@ export default function RecordsTable({ records, divisions }: RecordsTableProps) 
   );
   const totalPages = Math.ceil(records.length / recordsPerPage);
 
-  const getDivisionName = (divisionId: string) => {
-    return divisions.find(d => d.id === divisionId)?.name || divisionId;
+ const getDivisionName = (id: string) => {
+    const allGnDivisions = mainDivisions.flatMap(md => md.gnDivisions);
+    return allGnDivisions.find(d => d.id === id)?.name || id;
   }
 
   return (

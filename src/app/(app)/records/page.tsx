@@ -25,6 +25,7 @@ export default function RecordsPage() {
         initialRecords={records || []}
         divisions={divisions || []}
         officers={officers || []}
+        isHistoryView={false}
       />
     </div>
   );

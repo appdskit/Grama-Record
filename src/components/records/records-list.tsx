@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 import { useLanguage } from "@/hooks/use-language";
-import type { DeathRecord, Division, Officer } from "@/lib/types";
+import type { DeathRecord, Officer } from "@/lib/types";
+import { mainDivisions } from "@/lib/divisions-data";
 import {
   Table,
   TableBody,
@@ -36,8 +37,9 @@ import { Calendar } from "@/components/ui/calendar";
 
 type RecordsListProps = {
   initialRecords: DeathRecord[];
-  divisions: Division[];
+  divisions: { id: string; name: string }[];
   officers: Officer[];
+  isHistoryView: boolean;
 };
 
 const getStatusVariant = (status: DeathRecord["status"]) => {
@@ -53,7 +55,7 @@ const getStatusVariant = (status: DeathRecord["status"]) => {
   }
 };
 
-export default function RecordsList({ initialRecords, divisions, officers }: RecordsListProps) {
+export default function RecordsList({ initialRecords, divisions, officers, isHistoryView }: RecordsListProps) {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [divisionFilter, setDivisionFilter] = useState("all");
@@ -62,6 +64,11 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 10;
+
+  const allGnDivisions = mainDivisions.flatMap(md => md.gnDivisions);
+  const getDivisionName = (id: string) => {
+    return allGnDivisions.find(d => d.id === id)?.name || id;
+  }
 
   const filteredRecords = useMemo(() => {
     return initialRecords.filter((record) => {
@@ -97,7 +104,9 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
   return (
     <div className="space-y-8">
        <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold tracking-tight">{t("searchRecords")}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">
+          {isHistoryView ? "Submission History" : t("searchRecords")}
+        </h1>
         <Button onClick={handleBulkPrint}>
           <Printer className="mr-2 h-4 w-4" />
           Bulk Print
@@ -117,32 +126,36 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
               className="pl-10"
             />
           </div>
-          <Select value={divisionFilter} onValueChange={setDivisionFilter}>
-            <SelectTrigger>
-              <SelectValue placeholder={t("division")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("allDivisions")}</SelectItem>
-              {divisions.map((div) => (
-                <SelectItem key={div.id} value={div.id}>
-                  {div.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={officerFilter} onValueChange={setOfficerFilter}>
-            <SelectTrigger>
-              <SelectValue placeholder={t("officer")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t("allOfficers")}</SelectItem>
-              {officers.map((off) => (
-                <SelectItem key={off.id} value={off.id}>
-                  {off.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {!isHistoryView && (
+            <>
+            <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+                <SelectTrigger>
+                <SelectValue placeholder={t("division")} />
+                </SelectTrigger>
+                <SelectContent>
+                <SelectItem value="all">{t("allDivisions")}</SelectItem>
+                {allGnDivisions.map((div) => (
+                    <SelectItem key={div.id} value={div.id}>
+                    {div.name}
+                    </SelectItem>
+                ))}
+                </SelectContent>
+            </Select>
+            <Select value={officerFilter} onValueChange={setOfficerFilter}>
+                <SelectTrigger>
+                <SelectValue placeholder={t("officer")} />
+                </SelectTrigger>
+                <SelectContent>
+                <SelectItem value="all">{t("allOfficers")}</SelectItem>
+                {officers.map((off) => (
+                    <SelectItem key={off.id} value={off.id}>
+                    {off.name}
+                    </SelectItem>
+                ))}
+                </SelectContent>
+            </Select>
+            </>
+          )}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant={"outline"} className="w-full justify-start text-left font-normal">
@@ -180,7 +193,7 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
               <TableRow>
                 <TableHead>{t("deceasedName")}</TableHead>
                 <TableHead>{t("division")}</TableHead>
-                <TableHead>{t("officer")}</TableHead>
+                {!isHistoryView && <TableHead>{t("officer")}</TableHead>}
                 <TableHead>{t("dateOfDeath")}</TableHead>
                 <TableHead>{t("status")}</TableHead>
                 <TableHead className="text-right"></TableHead>
@@ -191,8 +204,8 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
                 paginatedRecords.map((record) => (
                   <TableRow key={record.id}>
                     <TableCell className="font-medium">{record.beneficiaryName}</TableCell>
-                    <TableCell>{divisions.find(d => d.id === record.divisionId)?.name}</TableCell>
-                    <TableCell>{record.officerName}</TableCell>
+                    <TableCell>{getDivisionName(record.divisionId)}</TableCell>
+                    {!isHistoryView && <TableCell>{record.officerName}</TableCell>}
                     <TableCell>{format(new Date(record.dateOfDeath), "dd MMM yyyy")}</TableCell>
                     <TableCell>
                        <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
