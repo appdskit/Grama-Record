@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useState, useMemo, ReactNode } from 'react';
+import React, { createContext, useState, useMemo, ReactNode, useEffect } from 'react';
 import { translations, Language } from '@/lib/i18n';
 
 type LanguageContextType = {
@@ -13,16 +13,23 @@ export const LanguageContext = createContext<LanguageContextType | undefined>(un
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState<Language>('en');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const t = (key: keyof (typeof translations)['en']): string => {
-    return translations[language][key] || translations['en'][key];
+    // On the server, or before the client has mounted, always use 'en' to prevent mismatch
+    const lang = isClient ? language : 'en';
+    return translations[lang][key] || translations['en'][key];
   };
 
   const value = useMemo(() => ({
     language,
     setLanguage,
     t,
-  }), [language]);
+  }), [language, isClient]);
 
   return (
     <LanguageContext.Provider value={value}>
