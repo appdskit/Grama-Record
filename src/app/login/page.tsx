@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  password: z.string().min(1, { message: "Password is required." }),
 });
 
 export default function LoginPage() {
@@ -65,9 +65,18 @@ export default function LoginPage() {
         description: "Welcome back!",
       });
     } catch (error: any) {
-      let errorMessage = error.message;
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        errorMessage = "Invalid email or password. Please try again.";
+      let errorMessage = "An unexpected error occurred. Please try again.";
+      if (error.code) {
+          switch (error.code) {
+              case 'auth/user-not-found':
+              case 'auth/wrong-password':
+              case 'auth/invalid-credential':
+                  errorMessage = "Invalid email or password. Please try again.";
+                  break;
+              default:
+                  errorMessage = error.message;
+                  break;
+          }
       }
       toast({
         variant: "destructive",
