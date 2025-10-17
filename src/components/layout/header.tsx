@@ -31,6 +31,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Header() {
   // A dummy implementation of useTheme as the full implementation is out of scope.
@@ -42,6 +43,12 @@ export default function Header() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
   const auth = useAuth();
   const router = useRouter();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -52,9 +59,11 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <div className="flex items-center flex-1">
-        <div className="md:hidden">
-            <SidebarTrigger />
-        </div>
+        {isClient && (
+            <div className="md:hidden">
+                <SidebarTrigger />
+            </div>
+        )}
         <div className="hidden md:block">
             {/* This is a placeholder so the title is centered */}
         </div>
