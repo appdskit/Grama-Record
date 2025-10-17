@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Search, Download } from "lucide-react";
+import { CalendarIcon, Search, Printer } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 
 type RecordsListProps = {
@@ -88,19 +88,19 @@ export default function RecordsList({ initialRecords, divisions, officers }: Rec
     currentPage * recordsPerPage
   );
   
-  const handleDownload = () => {
-    // In a real app, this would trigger a CSV or PDF download of the filtered records
-    console.log("Downloading:", filteredRecords);
-    alert("Download functionality not implemented yet.");
+  const handleBulkPrint = () => {
+    // In a real app, this would trigger a bulk print of the filtered records
+    console.log("Printing:", filteredRecords);
+    alert("Bulk print functionality not implemented yet.");
   }
 
   return (
     <div className="space-y-8">
        <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold tracking-tight">{t("searchRecords")}</h1>
-        <Button onClick={handleDownload}>
-          <Download className="mr-2 h-4 w-4" />
-          Download
+        <Button onClick={handleBulkPrint}>
+          <Printer className="mr-2 h-4 w-4" />
+          Bulk Print
         </Button>
       </div>
       <Card>
