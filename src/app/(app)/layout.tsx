@@ -20,7 +20,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    return redirect('/login');
+    redirect('/login');
+    return null; // or a loading spinner
   }
 
   return (

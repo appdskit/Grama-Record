@@ -36,13 +36,7 @@ export default function AdminDashboardPage() {
     from: subDays(new Date(), 30),
     to: new Date(),
   });
-
-  useEffect(() => {
-    if (!isUserLoading && user?.email !== "aswesumakalmunai@gmail.com") {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
-
+  
   const recordsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'death_registrations') : null, [firestore]);
   const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
   const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
@@ -51,6 +45,12 @@ export default function AdminDashboardPage() {
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
+
+  useEffect(() => {
+    if (!isUserLoading && user?.email !== "aswesumakalmunai@gmail.com") {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const filteredRecords = useMemo(() => {
     if (!records) return [];

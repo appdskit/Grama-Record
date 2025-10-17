@@ -96,8 +96,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   if (!user || user.email !== "aswesumakalmunai@gmail.com") {
-    // Redirect non-admins or unauthenticated users to the login page
-    return redirect('/login');
+    redirect('/login');
+    return null;
   }
   
   return (
