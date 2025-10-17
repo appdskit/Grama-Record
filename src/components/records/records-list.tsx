@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -34,6 +35,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CalendarIcon, Search, Printer } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
+import RecordDetailsModal from "./record-details-modal";
 
 type RecordsListProps = {
   initialRecords: DeathRecord[];
@@ -63,6 +65,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedRecord, setSelectedRecord] = useState<DeathRecord | null>(null);
   const recordsPerPage = 10;
 
   const allGnDivisions = mainDivisions.flatMap(md => md.gnDivisions);
@@ -100,6 +103,14 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
     console.log("Printing:", filteredRecords);
     alert("Bulk print functionality not implemented yet.");
   }
+  
+  const handleViewClick = (record: DeathRecord) => {
+    setSelectedRecord(record);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedRecord(null);
+  };
 
   return (
     <div className="space-y-8">
@@ -211,7 +222,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
                        <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
                         {t("view")}
                       </Button>
                     </TableCell>
@@ -253,6 +264,12 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
         </CardFooter>
       )}
       </Card>
+      <RecordDetailsModal
+        isOpen={!!selectedRecord}
+        onClose={handleCloseModal}
+        record={selectedRecord}
+      />
     </div>
   );
 }
+

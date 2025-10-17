@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useLanguage } from '@/hooks/use-language';
@@ -23,6 +24,7 @@ import type { DeathRecord } from '@/lib/types';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { mainDivisions } from '@/lib/divisions-data';
+import RecordDetailsModal from '../records/record-details-modal';
 
 type RecordsTableProps = {
   records: DeathRecord[];
@@ -44,6 +46,7 @@ const getStatusVariant = (status: DeathRecord['status']) => {
 export default function RecordsTable({ records }: RecordsTableProps) {
   const { t } = useLanguage();
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedRecord, setSelectedRecord] = useState<DeathRecord | null>(null);
   const recordsPerPage = 5;
 
   const paginatedRecords = records.slice(
@@ -56,8 +59,17 @@ export default function RecordsTable({ records }: RecordsTableProps) {
     const allGnDivisions = mainDivisions.flatMap(md => md.gnDivisions);
     return allGnDivisions.find(d => d.id === id)?.name || id;
   }
+  
+  const handleViewClick = (record: DeathRecord) => {
+    setSelectedRecord(record);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedRecord(null);
+  };
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>{t('recentSubmissions')}</CardTitle>
@@ -85,7 +97,7 @@ export default function RecordsTable({ records }: RecordsTableProps) {
                     <Badge variant={getStatusVariant(record.status)}>{t(record.status.toLowerCase() as any)}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" onClick={() => handleViewClick(record)}>
                       {t('view')}
                     </Button>
                   </TableCell>
@@ -127,5 +139,12 @@ export default function RecordsTable({ records }: RecordsTableProps) {
         </CardFooter>
       )}
     </Card>
+    <RecordDetailsModal
+        isOpen={!!selectedRecord}
+        onClose={handleCloseModal}
+        record={selectedRecord}
+      />
+    </>
   );
 }
+
