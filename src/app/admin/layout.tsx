@@ -5,15 +5,26 @@ import type { ReactNode } from "react";
 import { redirect, usePathname } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import Header from "@/components/layout/header";
-import { useUser } from "@/firebase";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Users, LayoutDashboard, Database, UserPlus } from "lucide-react";
+import { Users, LayoutDashboard, Database, LogOut } from "lucide-react";
 import { SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 
 
 function AdminSidebarNav() {
   const pathname = usePathname();
   const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
+
   const menuItems = [
     { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/officers", label: "GN Officers", icon: Users },
@@ -58,11 +69,15 @@ function AdminSidebarNav() {
         </SidebarMenu>
       </SidebarContent>
        <SidebarSeparator />
-      <SidebarFooter className="p-4 text-sm text-sidebar-foreground/80">
+      <SidebarFooter className="p-4 flex flex-col gap-2 text-sm text-sidebar-foreground/80">
         <div className="flex flex-col">
           <span className="font-semibold">Admin</span>
           <span>{user?.email}</span>
         </div>
+        <Button variant="ghost" size="sm" className="justify-start -mx-2" onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>Sign Out</span>
+        </Button>
       </SidebarFooter>
     </>
   );

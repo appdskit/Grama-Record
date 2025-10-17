@@ -2,8 +2,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Database, FilePlus, LayoutDashboard } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Database, FilePlus, LayoutDashboard, LogOut } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import {
   SidebarHeader,
@@ -14,12 +14,21 @@ import {
   SidebarFooter,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { useUser } from "@/firebase";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { Button } from "../ui/button";
 
 export default function SidebarNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
   const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
   const menuItems = [
     {
@@ -79,11 +88,15 @@ export default function SidebarNav() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarSeparator />
-      <SidebarFooter className="p-4 text-sm text-sidebar-foreground/80">
+      <SidebarFooter className="p-4 flex flex-col gap-2 text-sm text-sidebar-foreground/80">
         <div className="flex flex-col">
           <span className="font-semibold">{userRole}</span>
           <span>{user?.email}</span>
         </div>
+        <Button variant="ghost" size="sm" className="justify-start -mx-2" onClick={handleLogout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          <span>{t("logout")}</span>
+        </Button>
       </SidebarFooter>
     </>
   );
