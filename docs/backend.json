@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "DeathRegistration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DeathRegistration",
+      "type": "object",
+      "description": "Represents a death registration record.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the death registration record."
+        },
+        "deceasedName": {
+          "type": "string",
+          "description": "Name of the deceased."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the deceased."
+        },
+        "dateOfDeath": {
+          "type": "string",
+          "description": "Date of death.",
+          "format": "date-time"
+        },
+        "gender": {
+          "type": "string",
+          "description": "Gender of the deceased."
+        },
+        "age": {
+          "type": "number",
+          "description": "Age of the deceased."
+        },
+        "causeOfDeath": {
+          "type": "string",
+          "description": "Cause of death."
+        },
+        "placeOfDeath": {
+          "type": "string",
+          "description": "Place of death (Home, Hospital, Other)."
+        },
+        "informantName": {
+          "type": "string",
+          "description": "Name of the informant."
+        },
+        "informantAddress": {
+          "type": "string",
+          "description": "Address of the informant."
+        },
+        "divisionId": {
+          "type": "string",
+          "description": "Reference to GNDivision. (Relationship: GNDivision 1:N DeathRegistration)"
+        },
+        "deathConfirmationFile": {
+          "type": "string",
+          "description": "URL or path to the death confirmation file."
+        },
+        "idCopyFile": {
+          "type": "string",
+          "description": "URL or path to the ID copy file (optional)."
+        },
+        "otherFiles": {
+          "type": "array",
+          "description": "URLs or paths to other supporting files (optional).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "officerId": {
+          "type": "string",
+          "description": "Reference to Officer. (Relationship: Officer 1:N DeathRegistration)"
+        },
+        "submissionDate": {
+          "type": "string",
+          "description": "Date and time of submission.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the registration (Submitted, Reviewed, Printed)."
+        }
+      },
+      "required": [
+        "id",
+        "deceasedName",
+        "address",
+        "dateOfDeath",
+        "gender",
+        "age",
+        "causeOfDeath",
+        "placeOfDeath",
+        "informantName",
+        "informantAddress",
+        "divisionId",
+        "deathConfirmationFile",
+        "officerId",
+        "submissionDate",
+        "status"
+      ]
+    },
+    "GNDivision": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GNDivision",
+      "type": "object",
+      "description": "Represents a Grama Niladhari Division.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GN Division."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the GN Division."
+        },
+        "officerIds": {
+          "type": "array",
+          "description": "References to Officers. (Relationship: GNDivision 1:N Officer)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Officer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Officer",
+      "type": "object",
+      "description": "Represents a Grama Niladhari Officer.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Officer."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the Officer."
+        },
+        "divisionIds": {
+          "type": "array",
+          "description": "References to GNDivisions. (Relationship: Officer 1:N GNDivision)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/death_registrations/{deathRegistrationId}",
+        "definition": {
+          "entityName": "DeathRegistration",
+          "schema": {
+            "$ref": "#/backend/entities/DeathRegistration"
+          },
+          "description": "Stores death registration records. Includes denormalized 'officerId' and 'divisionId' for authorization independence.",
+          "params": [
+            {
+              "name": "deathRegistrationId",
+              "description": "Unique identifier for the death registration record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gn_divisions/{gnDivisionId}",
+        "definition": {
+          "entityName": "GNDivision",
+          "schema": {
+            "$ref": "#/backend/entities/GNDivision"
+          },
+          "description": "Stores GN division data, including an array of 'officerIds' for authorization independence.",
+          "params": [
+            {
+              "name": "gnDivisionId",
+              "description": "Unique identifier for the GN Division."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/officers/{officerId}",
+        "definition": {
+          "entityName": "Officer",
+          "schema": {
+            "$ref": "#/backend/entities/Officer"
+          },
+          "description": "Stores officer data. Path-based ownership: only the officer (or admin) can access their own document.",
+          "params": [
+            {
+              "name": "officerId",
+              "description": "Unique identifier for the Officer."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to efficiently manage death registrations, GN divisions, and officers while adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  Authorization Independence is achieved by storing officerIds in the GNDivision document, eliminating the need for `get()` calls in security rules when accessing GNDivision data. Similarly, officerId in the DeathRegistration and divisionId also enable rule efficiency and simplicity.\n\n*   `/death_registrations`: This collection stores all death registration records. Each document includes the `officerId` and `divisionId` fields, enabling secure list operations based on the current user's officer ID or assigned divisions.\n*   `/gn_divisions`: This collection stores GN division data, including an array of `officerIds`. This allows for easy management of officers associated with a division and supports QAPs when listing divisions an officer is associated with.\n*   `/officers`: This collection stores officer data.  The `officers/{officerId}` path provides private data accessible only by the officer themselves, or by a back-end process with elevated privileges.\n\nThis structure promotes data clarity, predictability, and easy debugging while adhering to the principles outlined in the prompt."
+  }
+}
