@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -65,7 +66,6 @@ export default function OfficersPage() {
     if (type === 'main') {
       return mainDivisions.find(d => d.id === id)?.name || id;
     }
-    // This logic might be incorrect if gnDivisionId is not globally unique
     const mainDiv = mainDivisions.find(d => d.gnDivisions.some(gn => gn.id === id));
     return mainDiv?.gnDivisions.find(gn => gn.id === id)?.name || id;
   };
