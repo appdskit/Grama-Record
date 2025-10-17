@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import type { Officer } from "@/lib/types";
 import {
@@ -38,7 +38,7 @@ export default function OfficersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 10;
   
-  const officersQuery = useMemo(() => collection(firestore, 'officers'), [firestore]);
+  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
   const { data: officers, isLoading: officersLoading } = useCollection<Officer>(officersQuery);
 
   const filteredOfficers = useMemo(() => {

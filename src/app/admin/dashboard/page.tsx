@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { format, subDays } from 'date-fns';
-import { useFirestore, useCollection, useUser } from '@/firebase';
+import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 import StatsCards from '@/components/dashboard/stats-cards';
@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+
 
 export default function AdminDashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -43,9 +43,9 @@ export default function AdminDashboardPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const recordsQuery = useMemo(() => collection(firestore, 'death_registrations'), [firestore]);
-  const divisionsQuery = useMemo(() => collection(firestore, 'gn_divisions'), [firestore]);
-  const officersQuery = useMemo(() => collection(firestore, 'officers'), [firestore]);
+  const recordsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'death_registrations') : null, [firestore]);
+  const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
+  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
 
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);

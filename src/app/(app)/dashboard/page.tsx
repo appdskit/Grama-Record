@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { format, subDays } from 'date-fns';
-import { useFirestore, useCollection } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 import type { DeathRecord } from '@/lib/types';
@@ -36,16 +36,16 @@ export default function DashboardPage() {
     to: new Date(),
   });
 
-  const recordsQuery = useMemo(() => collection(firestore, 'death_registrations'), [firestore]);
-  const divisionsQuery = useMemo(() => collection(firestore, 'gn_divisions'), [firestore]);
-  const officersQuery = useMemo(() => collection(firestore, 'officers'), [firestore]);
+  const recordsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'death_registrations') : null, [firestore]);
+  const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
+  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
 
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
 
-  const filteredRecords = useMemo(() => {
+  const filteredRecords = useMemoFirebase(() => {
     if (!records) return [];
     return records.filter((record) => {
       const recordDate = new Date(record.dateOfDeath);
@@ -61,7 +61,7 @@ export default function DashboardPage() {
     });
   }, [records, divisionFilter, officerFilter, statusFilter, dateRange]);
 
-  const stats = useMemo(() => {
+  const stats = useMemoFirebase(() => {
     if (!records) return { total: 0, submitted: 0, reviewed: 0, printed: 0 };
     const total = records.length;
     const reviewed = filteredRecords.filter((r) => r.status === 'Reviewed').length;
