@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { format, subDays } from 'date-fns';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 
-import type { DeathRecord } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import StatsCards from '@/components/dashboard/stats-cards';
 import DivisionChart from '@/components/dashboard/division-chart';
@@ -45,7 +44,7 @@ export default function DashboardPage() {
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
 
-  const filteredRecords = useMemoFirebase(() => {
+  const filteredRecords = useMemo(() => {
     if (!records) return [];
     return records.filter((record) => {
       const recordDate = new Date(record.dateOfDeath);
@@ -61,7 +60,7 @@ export default function DashboardPage() {
     });
   }, [records, divisionFilter, officerFilter, statusFilter, dateRange]);
 
-  const stats = useMemoFirebase(() => {
+  const stats = useMemo(() => {
     if (!records) return { total: 0, submitted: 0, reviewed: 0, printed: 0 };
     const total = records.length;
     const reviewed = filteredRecords.filter((r) => r.status === 'Reviewed').length;
