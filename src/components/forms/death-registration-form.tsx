@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { format } from "date-fns";
-import { CalendarIcon, UploadCloud } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,93 +28,106 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { divisions } from "@/lib/data";
-
-const fileSchema = z.any()
-  .refine((file) => file?.length == 1, "File is required.")
-  .refine((file) => file?.[0]?.size <= 5000000, `Max file size is 5MB.`)
-  .optional();
-
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function DeathRegistrationForm() {
   const { t } = useLanguage();
   const { toast } = useToast();
 
   const formSchema = z.object({
-    deceasedName: z.string().min(2, { message: "Name must be at least 2 characters." }),
+    hhNumber: z.string().min(1, { message: "HH Number is required." }),
+    nic: z.string().min(10, { message: "Valid NIC is required." }),
+    beneficiaryName: z.string().min(2, { message: "Name must be at least 2 characters." }),
     address: z.string().min(5, { message: "Address is required." }),
+    selectedCategory: z.enum(["Severely Poor", "Poor", "Vulnerable", "Transient"]),
     dateOfDeath: z.date({ required_error: "Date of death is required." }),
-    gender: z.enum(["Male", "Female", "Other"]),
-    age: z.coerce.number().min(0).max(150),
-    causeOfDeath: z.string().min(2, { message: "Cause of death is required." }),
-    placeOfDeath: z.enum(["Home", "Hospital", "Other"]),
-    informantName: z.string().min(2, { message: "Informant name is required." }),
-    informantAddress: z.string().min(5, { message: "Informant address is required." }),
-    gnDivision: z.string({ required_error: "GN Division is required." }),
-    deathConfirmation: z.any().refine((file) => file?.length == 1, "Death confirmation is required."),
-    idCopy: fileSchema,
-    otherDocument: fileSchema,
+    deathCertificateNumber: z.string().optional(),
+    
+    hasSuccessor: z.boolean().default(false),
+    
+    successorName: z.string().optional(),
+    successorAddress: z.string().optional(),
+    successorNic: z.string().optional(),
+    successorRelationship: z.string().optional(),
+    successorContact: z.string().optional(),
+    successorRemarks: z.string().optional(),
+  }).refine(data => {
+    if (data.hasSuccessor) {
+      return !!data.successorName && !!data.successorAddress && !!data.successorNic && !!data.successorRelationship && !!data.successorContact;
+    }
+    return true;
+  }, {
+    message: "Successor information is required when the box is checked.",
+    path: ["successorName"], // you can point to any of the successor fields
   });
-  
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      deceasedName: "",
-      address: "",
-      age: 0,
-      causeOfDeath: "",
-      informantName: "",
-      informantAddress: "",
-      gnDivision: "div-01", // Assuming current officer's division
+      hasSuccessor: false,
     },
   });
+
+  const hasSuccessor = form.watch("hasSuccessor");
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
     toast({
       title: "Registration Submitted",
-      description: `Record for ${values.deceasedName} has been successfully submitted.`,
+      description: `Record for ${values.beneficiaryName} has been successfully submitted.`,
     });
     form.reset();
   }
-  
-  const FileUploadItem = ({ name, label }: { name: keyof z.infer<typeof formSchema>, label: string }) => (
-    <FormField
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-             <div className="relative">
-                <UploadCloud className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input type="file" className="pl-10" onChange={(e) => field.onChange(e.target.files)} />
-             </div>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl">{t("deathRegistrationForm")}</CardTitle>
-        <CardDescription>{t('deceasedInfo')}</CardDescription>
+        <CardTitle className="text-2xl">{t("appName")}</CardTitle>
+        <CardDescription>{t("appNameLine2")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            {/* Section 1: Beneficiary Information */}
             <div className="space-y-4">
+               <h3 className="text-lg font-medium">{t("beneficiaryInformation")}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="hhNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("hhNumber")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("hhNumber")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="nic"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("nic")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("nic")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <FormField
                 control={form.control}
-                name="deceasedName"
+                name="beneficiaryName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("fullName")}</FormLabel>
+                    <FormLabel>{t("beneficiaryName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("fullName")} {...field} />
+                      <Input placeholder={t("beneficiaryName")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -127,13 +140,36 @@ export default function DeathRegistrationForm() {
                   <FormItem>
                     <FormLabel>{t("address")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("address")} {...field} />
+                      <Textarea placeholder={t("address")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <FormField
+                  control={form.control}
+                  name="selectedCategory"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("selectedCategory")}</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder={t("selectedCategory")} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Severely Poor">{t("severelyPoor")}</SelectItem>
+                          <SelectItem value="Poor">{t("poor")}</SelectItem>
+                          <SelectItem value="Vulnerable">{t("vulnerable")}</SelectItem>
+                          <SelectItem value="Transient">{t("transient")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="dateOfDeath"
@@ -172,72 +208,13 @@ export default function DeathRegistrationForm() {
                 />
                 <FormField
                   control={form.control}
-                  name="gender"
+                  name="deathCertificateNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("gender")}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t("gender")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Male">{t("male")}</SelectItem>
-                          <SelectItem value="Female">{t("female")}</SelectItem>
-                          <SelectItem value="Other">{t("other")}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="age"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("age")}</FormLabel>
+                      <FormLabel>{t("deathCertificateNumber")} ({t("optional")})</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder={t("age")} {...field} />
+                        <Input placeholder={t("deathCertificateNumber")} {...field} />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="causeOfDeath"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("causeOfDeath")}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={t("causeOfDeath")} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="placeOfDeath"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("placeOfDeath")}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t("placeOfDeath")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Home">{t("home")}</SelectItem>
-                          <SelectItem value="Hospital">{t("hospital")}</SelectItem>
-                          <SelectItem value="Other">{t("other")}</SelectItem>
-                        </SelectContent>
-                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -247,68 +224,125 @@ export default function DeathRegistrationForm() {
 
             <Separator />
             
+            {/* Section 2: Successor Information */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium">{t("informantInfo")}</h3>
-              <FormField
+              <h3 className="text-lg font-medium">{t("successorInformation")}</h3>
+               <FormField
                 control={form.control}
-                name="informantName"
+                name="hasSuccessor"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("informantName")}</FormLabel>
+                  <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
                     <FormControl>
-                      <Input placeholder={t("informantName")} {...field} />
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        {t("hasSuccessor")}
+                      </FormLabel>
+                    </div>
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="informantAddress"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("informantAddress")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("informantAddress")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
+              {hasSuccessor && (
+                <div className="space-y-4 pt-4 border-t mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="successorName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("successorName")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("successorName")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="successorNic"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("successorNic")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("successorNic")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="successorAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("successorAddress")}</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder={t("successorAddress")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="successorRelationship"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("successorRelationship")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("successorRelationship")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="successorContact"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("successorContact")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("successorContact")} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                   <FormField
+                    control={form.control}
+                    name="successorRemarks"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("successorRemarks")}</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder={t("successorRemarks")} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
             </div>
 
             <Separator />
 
+            {/* Section 3: Submission */}
             <div className="space-y-4">
-              <h3 className="text-lg font-medium">{t("gnDivision")} & {t('supportingFiles')}</h3>
-              <FormField
-                  control={form.control}
-                  name="gnDivision"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("gnDivision")}</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder={t("gnDivision")} />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {divisions.map(div => (
-                             <SelectItem key={div.id} value={div.id}>{div.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              <FileUploadItem name="deathConfirmation" label={t("deathConfirmation")} />
-              <FileUploadItem name="idCopy" label={t("idCopy")} />
-              <FileUploadItem name="otherDocument" label={t("otherDocument")} />
+              <h3 className="text-lg font-medium">{t("submission")}</h3>
+              <p className="text-sm text-muted-foreground">{t("submitPrompt")}</p>
+              <Button type="submit" className="w-full md:w-auto">{t("submitRegistration")}</Button>
             </div>
-
-            <Button type="submit" className="w-full md:w-auto">{t("submitRegistration")}</Button>
           </form>
         </Form>
       </CardContent>
