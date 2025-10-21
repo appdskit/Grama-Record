@@ -1,18 +1,15 @@
-
 "use client";
 
-import type { ReactNode } from "react";
-import { redirect, usePathname } from 'next/navigation';
+import { ReactNode, useEffect } from "react";
+import { usePathname, useRouter } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import Header from "@/components/layout/header";
 import { useUser, useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Users, LayoutDashboard, Database, LogOut } from "lucide-react";
 import { SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarSeparator } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-
 
 function AdminSidebarNav() {
   const pathname = usePathname();
@@ -83,11 +80,17 @@ function AdminSidebarNav() {
   );
 }
 
-
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
-  if (isUserLoading) {
+  useEffect(() => {
+    if (!isUserLoading && (!user || user.email !== "aswesumakalmunai@gmail.com")) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user || user.email !== "aswesumakalmunai@gmail.com") {
     return (
       <div className="flex h-screen items-center justify-center">
         <div>Loading...</div>
@@ -95,11 +98,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user || user.email !== "aswesumakalmunai@gmail.com") {
-    redirect('/login');
-    return null;
-  }
-  
   return (
     <SidebarProvider>
       <Sidebar>

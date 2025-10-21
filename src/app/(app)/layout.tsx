@@ -1,27 +1,28 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { redirect } from 'next/navigation';
+import { ReactNode, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { SidebarProvider, Sidebar, SidebarInset } from "@/components/ui/sidebar";
 import Header from "@/components/layout/header";
 import SidebarNav from "@/components/layout/sidebar-nav";
 import { useUser } from "@/firebase";
 
-
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
-  if (isUserLoading) {
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div>Loading...</div>
       </div>
     );
-  }
-
-  if (!user) {
-    redirect('/login');
-    return null; // Return null to prevent rendering children if no user
   }
 
   return (
