@@ -9,13 +9,11 @@ export default function RecordsPage() {
   
   const recordsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'death_registrations') : null, [firestore]);
   const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
-  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
 
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
-  const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
-  if (recordsLoading || divisionsLoading || officersLoading) {
+  if (recordsLoading || divisionsLoading) {
     return <div>Loading...</div>
   }
   
@@ -24,7 +22,7 @@ export default function RecordsPage() {
       <RecordsList 
         initialRecords={records || []}
         divisions={divisions || []}
-        officers={officers || []}
+        officers={[]}
         isHistoryView={false}
       />
     </div>

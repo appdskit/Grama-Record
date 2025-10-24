@@ -26,11 +26,9 @@ export default function DashboardPage() {
   );
   
   const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
-  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
   
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
-  const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
 
   if (isUserLoading || officerLoading) {
@@ -81,7 +79,7 @@ export default function DashboardPage() {
             <RecordsList 
                 initialRecords={records || []}
                 divisions={divisions || []}
-                officers={officers || []}
+                officers={[]}
                 isHistoryView={true}
             />
         </TabsContent>
