@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useMemo, useState, useEffect } from "react";
+import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 import type { Officer } from "@/lib/types";
 import {
@@ -31,15 +31,30 @@ import {
 } from "@/components/ui/select";
 import { mainDivisions } from "@/lib/divisions-data";
 import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function OfficersPage() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   const firestore = useFirestore();
+  const [isAdmin, setIsAdmin] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [divisionFilter, setDivisionFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 10;
   
-  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
+  useEffect(() => {
+    if (!isUserLoading) {
+      const isAdminUser = user?.email === "aswesumakalmunai@gmail.com";
+      if (!isAdminUser) {
+        router.push('/login');
+      } else {
+        setIsAdmin(true);
+      }
+    }
+  }, [user, isUserLoading, router]);
+
+  const officersQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'officers') : null, [firestore, isAdmin]);
   const { data: officers, isLoading: officersLoading } = useCollection<Officer>(officersQuery);
 
   const filteredOfficers = useMemo(() => {
@@ -72,8 +87,12 @@ export default function OfficersPage() {
     return mainDiv?.gnDivisions.find(gn => gn.id === id)?.name || id;
   };
 
-  if (officersLoading) {
+  if (isUserLoading || (isAdmin && officersLoading)) {
     return <div className="flex h-screen items-center justify-center"><div>Loading officers...</div></div>;
+  }
+
+  if (!isAdmin) {
+    return null;
   }
   
   return (

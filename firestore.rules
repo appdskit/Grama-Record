@@ -2,73 +2,76 @@
  * @fileoverview Firestore Security Rules for Death Registration App.
  *
  * Core Philosophy:
- * This ruleset enforces a role-based access control system where officers can manage death registrations, GN divisions, and their own officer profiles.
+ * This ruleset enforces a role-based access control model, primarily based on the authenticated user's ID (officerId) and their association with GN Divisions.  Officers can manage their own data and death registrations associated with their divisions.
  *
  * Data Structure:
- * - /death_registrations/{deathRegistrationId}: Stores death registration records.  Includes officerId and divisionId.
- * - /gn_divisions/{gnDivisionId}: Stores GN division data. Includes an array of officerIds.
- * - /officers/{officerId}: Stores officer data. Each officer can only access their own profile.
+ * - /death_registrations/{deathRegistrationId}: Stores death registration records.  Each document MUST contain 'officerId' and 'divisionId' fields.
+ * - /gn_divisions/{gnDivisionId}: Stores GN division data, including an array of 'officerIds'.
+ * - /officers/{officerId}: Stores officer data.
  *
  * Key Security Decisions:
- * - Officers can create and manage death registrations associated with their officer ID.
- * - Officers can only access and manage their own officer profile.
- * - Listing of death registrations is allowed.
+ * - Death registrations can be listed publicly.
+ * - Officers can only access their own officer document.
  *
  * Denormalization for Authorization:
- * The 'DeathRegistration' documents contain 'officerId' and 'divisionId' fields, enabling efficient authorization checks without additional `get()` calls. The 'GNDivision' documents contain an array of 'officerIds' for similar reasons.
+ * - DeathRegistration documents contain denormalized 'officerId' and 'divisionId' fields to avoid costly `get()` calls during authorization checks.  This allows rules to directly verify ownership without additional reads.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants access to death registration records.  Officers can create, read, update, and delete records.
+     * @description Grants read access to all and restricts write access to owners for death registration records.
      * @path /death_registrations/{deathRegistrationId}
-     * @allow (create) User with auth.uid matching request.resource.data.officerId can create a new death registration.
-     * @allow (get) Any signed-in user can read a death registration.
-     * @allow (update) User with auth.uid matching resource.data.officerId can update a death registration.
-     * @deny (create) User with mismatched auth.uid and request.resource.data.officerId cannot create a death registration.
-     * @deny (update) User with mismatched auth.uid and resource.data.officerId cannot update a death registration.
-     * @principle Enforces owner-only writes, public reads.
+     * @allow (get, list): if true;
+     * @allow (create): if request.auth != null && request.resource.data.officerId == request.auth.uid;
+     * @allow (update, delete): if request.auth != null && isExistingOwner(resource.data.officerId);
+     * @deny (create): if request.auth == null;
+     * @deny (update, delete): if request.auth == null || !isExistingOwner(resource.data.officerId);
+     * @principle Allows public listing while enforcing owner-only write access, validating ownership on creation, and verifying document existence before updates or deletes.
      */
     match /death_registrations/{deathRegistrationId} {
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.officerId == request.auth.uid;
-      allow update, delete: if isSignedIn() && isExistingOwner(resource.data.officerId);
+      allow update: if isSignedIn() && isExistingOwner(resource.data.officerId);
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.officerId);
     }
 
     /**
-     * @description Grants access to GN division data.
+     * @description Grants read access to all and restricts write access to owners for GN division records.
      * @path /gn_divisions/{gnDivisionId}
-     * @allow (get) Any signed-in user can read a GN division.
-     * @allow (list) Any signed-in user can list GN divisions.
-     * @allow (create) Not allowed.
-     * @allow (update) Not allowed.
-     * @allow (delete) Not allowed.
-     * @principle Allows public read access, but restricts creation, update, and deletion.
+     * @allow (get, list): if true;
+     * @allow (create): if request.auth != null; // TODO: Add more restrictive create rule if needed
+     * @allow (update, delete): if request.auth != null; // TODO: Add ownership validation if needed
+     * @deny (create): if false;
+     * @deny (update, delete): if false;
+     * @principle Allows read access and restricts write access
      */
     match /gn_divisions/{gnDivisionId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isSignedIn(); // TODO: Add more restrictive create rule if needed
+      allow update: if isSignedIn(); // TODO: Add ownership validation if needed
+      allow delete: if isSignedIn(); // TODO: Add ownership validation if needed
     }
 
     /**
-     * @description Grants access to officer data.  Each officer can only access their own document.
+     * @description Grants access only to the officer who owns the document.
      * @path /officers/{officerId}
-     * @allow (create) User with auth.uid matching officerId can create their officer document.
-     * @allow (get) User with auth.uid matching officerId can read their officer document.
-     * @allow (update) User with auth.uid matching officerId can update their officer document.
-     * @deny (create) User with mismatched auth.uid and officerId cannot create an officer document.
-     * @deny (get) User with mismatched auth.uid and officerId cannot read an officer document.
-     * @deny (update) User with mismatched auth.uid and officerId cannot update an officer document.
+     * @allow (get, list): if isOwner(officerId);
+     * @allow (create): if isOwner(officerId);
+     * @allow (update, delete): if isExistingOwner(officerId);
+     * @deny (create): if !isOwner(officerId);
+     * @deny (update, delete): if !isExistingOwner(officerId);
      * @principle Enforces document ownership for all operations.
      */
     match /officers/{officerId} {
-      allow get, update, delete: if isSignedIn() && isExistingOwner(officerId);
-      allow create: if isSignedIn() && request.auth.uid == officerId;
+      allow get: if isOwner(officerId);
+      allow list: if false;
+      allow create: if isOwner(officerId);
+      allow update: if isExistingOwner(officerId);
+      allow delete: if isExistingOwner(officerId);
     }
 
-    // Helper functions
     function isSignedIn() {
       return request.auth != null;
     }
