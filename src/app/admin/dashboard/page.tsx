@@ -29,6 +29,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const firestore = useFirestore();
 
+  const [isAdmin, setIsAdmin] = useState(false);
   const [divisionFilter, setDivisionFilter] = useState<string>('all');
   const [officerFilter, setOfficerFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -37,7 +38,16 @@ export default function AdminDashboardPage() {
     to: new Date(),
   });
   
-  const isAdmin = user?.email === "aswesumakalmunai@gmail.com";
+  useEffect(() => {
+    if (!isUserLoading) {
+      const isAdminUser = user?.email === "aswesumakalmunai@gmail.com";
+      if (!isAdminUser) {
+        router.push('/login');
+      } else {
+        setIsAdmin(true);
+      }
+    }
+  }, [user, isUserLoading, router]);
 
   const recordsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'death_registrations') : null, [firestore, isAdmin]);
   const divisionsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'gn_divisions') : null, [firestore, isAdmin]);
@@ -46,12 +56,6 @@ export default function AdminDashboardPage() {
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
-
-  useEffect(() => {
-    if (!isUserLoading && !isAdmin) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router, isAdmin]);
 
   const filteredRecords = useMemo(() => {
     if (!records) return [];
