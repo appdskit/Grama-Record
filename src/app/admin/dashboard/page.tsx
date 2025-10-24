@@ -37,19 +37,21 @@ export default function AdminDashboardPage() {
     to: new Date(),
   });
   
-  const recordsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'death_registrations') : null, [firestore]);
-  const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
-  const officersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'officers') : null, [firestore]);
+  const isAdmin = user?.email === "aswesumakalmunai@gmail.com";
+
+  const recordsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'death_registrations') : null, [firestore, isAdmin]);
+  const divisionsQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'gn_divisions') : null, [firestore, isAdmin]);
+  const officersQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'officers') : null, [firestore, isAdmin]);
 
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
   const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
   const { data: officers, isLoading: officersLoading } = useCollection<any>(officersQuery);
 
   useEffect(() => {
-    if (!isUserLoading && (!user || user.email !== "aswesumakalmunai@gmail.com")) {
+    if (!isUserLoading && !isAdmin) {
       router.push('/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, isAdmin]);
 
   const filteredRecords = useMemo(() => {
     if (!records) return [];
@@ -76,11 +78,11 @@ export default function AdminDashboardPage() {
     return { total, submitted, reviewed, printed };
   }, [records, filteredRecords]);
 
-  if (isUserLoading || recordsLoading || divisionsLoading || officersLoading) {
+  if (isUserLoading || (isAdmin && (recordsLoading || divisionsLoading || officersLoading))) {
     return <div className="flex h-screen items-center justify-center"><div>Loading...</div></div>;
   }
   
-  if (!user || user.email !== "aswesumakalmunai@gmail.com") {
+  if (!isAdmin) {
     return null;
   }
 
