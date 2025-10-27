@@ -1,3 +1,4 @@
+
 export type DeathRecord = {
   id: string;
   beneficiaryName: string;
@@ -10,6 +11,7 @@ export type DeathRecord = {
   status: 'Submitted' | 'Reviewed' | 'Printed';
   hhNumber: string;
   nic: string;
+  phase: string;
   selectedCategory: "Severely Poor" | "Poor" | "Vulnerable" | "Transient";
   deathCertificateNumber?: string;
   hasSuccessor: boolean;
@@ -41,3 +43,5 @@ export type MainDivision = {
   name: string;
   gnDivisions: { id: string; name: string }[];
 }
+
+    

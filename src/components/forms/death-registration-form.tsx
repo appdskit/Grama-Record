@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -55,6 +56,7 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
 
   const formSchema = z.object({
     divisionId: z.string().min(1, "Please select a division for this registration."),
+    phase: z.string().min(1, "Please select a phase."),
     hhNumber: z.string().min(1, { message: "HH Number is required." }),
     nic: z.string().min(10, { message: "Valid NIC is required." }),
     beneficiaryName: z.string().min(2, { message: "Name must be at least 2 characters." }),
@@ -86,6 +88,7 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
     defaultValues: {
       hasSuccessor: false,
       divisionId: officer.gnDivisionId,
+      phase: "",
     },
   });
 
@@ -108,7 +111,8 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
     });
     form.reset({
       hasSuccessor: false,
-      divisionId: officer.gnDivisionId
+      divisionId: officer.gnDivisionId,
+      phase: "",
     });
   }
 
@@ -156,7 +160,28 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
         {/* Section 1: Beneficiary Information */}
         <div className="space-y-4">
             <h3 className="text-lg font-medium">{t("beneficiaryInformation")}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <FormField
+              control={form.control}
+              name="phase"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("phase")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("phase")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Phase 1">{t("phase1")}</SelectItem>
+                      <SelectItem value="Phase 2">{t("phase2")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="hhNumber"
@@ -411,3 +436,5 @@ export default function DeathRegistrationForm({ officer }: DeathRegistrationForm
     </Form>
   );
 }
+
+    

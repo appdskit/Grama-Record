@@ -7,6 +7,10 @@
       "type": "object",
       "description": "Represents a death registration record for the Aswesuma welfare program.",
       "properties": {
+        "phase": {
+          "type": "string",
+          "description": "The registration phase, e.g., 'Phase 1' or 'Phase 2'."
+        },
         "hhNumber": {
           "type": "string",
           "description": "Household number of the beneficiary."
@@ -88,6 +92,7 @@
         }
       },
       "required": [
+        "phase",
         "hhNumber",
         "nic",
         "beneficiaryName",
@@ -207,3 +212,5 @@
     "reasoning": "The Firestore structure is designed to manage death registrations for the Aswesuma welfare program. The structure separates registrations, divisions, and officers into their own collections for clarity and scalability. The DeathRegistration documents contain all necessary information, including optional successor details, to process the benefit transfer."
   }
 }
+
+    

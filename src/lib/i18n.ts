@@ -1,3 +1,4 @@
+
 export const translations = {
   en: {
     appName: 'Grama Record',
@@ -79,6 +80,9 @@ export const translations = {
     remarks: 'Remarks',
     submission: 'Section 03 – Submission',
     submitPrompt: 'Please review all information before submitting the form.',
+    phase: "Phase",
+    phase1: "Phase 1",
+    phase2: "Phase 2",
   },
   ta: {
     appName: 'கிராம ரெக்கார்ட்',
@@ -160,7 +164,12 @@ export const translations = {
     remarks: 'குறிப்புகள்',
     submission: 'பிரிவு 03 – சமர்ப்பிப்பு',
     submitPrompt: 'படிவத்தை சமர்ப்பிக்கும் முன் அனைத்து தகவல்களையும் மதிப்பாய்வு செய்யவும்.',
+    phase: "கட்டம்",
+    phase1: "கட்டம் 1",
+    phase2: "கட்டம் 2",
   },
 };
 
 export type Language = keyof typeof translations;
+
+    

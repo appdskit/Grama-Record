@@ -66,6 +66,7 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
                     <DetailItem label={t('beneficiaryName')} value={record.beneficiaryName} />
                     <DetailItem label={t('hhNumber')} value={record.hhNumber} />
                     <DetailItem label={t('nic')} value={record.nic} />
+                    <DetailItem label={t('phase')} value={record.phase} />
                     <DetailItem label={t('selectedCategory')} value={record.selectedCategory} />
                     <DetailItem label={t('dateOfDeath')} value={format(new Date(record.dateOfDeath), "PPP")} />
                     <DetailItem label={t('deathCertificateNumber')} value={record.deathCertificateNumber} />
@@ -111,3 +112,5 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
     </Dialog>
   );
 }
+
+    
