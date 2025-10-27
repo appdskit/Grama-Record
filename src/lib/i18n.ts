@@ -83,6 +83,7 @@ export const translations = {
     phase: "Phase",
     phase1: "Phase 1",
     phase2: "Phase 2",
+    print: "Print",
   },
   ta: {
     appName: 'கிராம ரெக்கார்ட்',
@@ -167,6 +168,7 @@ export const translations = {
     phase: "கட்டம்",
     phase1: "கட்டம் 1",
     phase2: "கட்டம் 2",
+    print: "அச்சிடுக",
   },
 };
 
