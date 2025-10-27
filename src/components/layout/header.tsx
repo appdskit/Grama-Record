@@ -1,6 +1,8 @@
+
 "use client";
 
 import {
+  ArrowLeft,
   Languages,
   LogOut,
   Moon,
@@ -23,44 +25,51 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/firebase";
 import { signOut } from "firebase/auth";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 export default function Header() {
   const { language, setLanguage, t } = useLanguage();
   const userAvatar = PlaceHolderImages.find((img) => img.id === "user-avatar");
   const auth = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-
   const handleLogout = async () => {
     await signOut(auth);
     router.push('/login');
   };
 
+  const showBackButton = ![
+    '/dashboard',
+    '/admin/dashboard'
+  ].includes(pathname);
 
   return (
     <header className="sticky top-0 z-10 flex h-20 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
-      <div className="flex items-center flex-1">
+      <div className="flex items-center flex-1 gap-2">
         {isClient && (
             <div className="md:hidden">
                 <SidebarTrigger />
             </div>
         )}
-        <div className="hidden md:block">
-            {/* This is a placeholder so the title is centered */}
-        </div>
+        {showBackButton && (
+          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft className="h-5 w-5" />
+            <span className="sr-only">Back</span>
+          </Button>
+        )}
       </div>
 
       <div className="flex-1 text-center">
