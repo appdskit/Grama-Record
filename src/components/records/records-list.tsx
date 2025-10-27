@@ -63,6 +63,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
   const [divisionFilter, setDivisionFilter] = useState("all");
   const [officerFilter, setOfficerFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [phaseFilter, setPhaseFilter] = useState("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedRecord, setSelectedRecord] = useState<DeathRecord | null>(null);
@@ -87,10 +88,11 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
       const matchesDivision = divisionFilter === "all" || record.divisionId === divisionFilter;
       const matchesOfficer = officerFilter === "all" || record.officerId === officerFilter;
       const matchesStatus = statusFilter === "all" || record.status === statusFilter;
+      const matchesPhase = phaseFilter === "all" || record.phase === phaseFilter;
 
-      return searchMatch && inDateRange && matchesDivision && matchesOfficer && matchesStatus;
+      return searchMatch && inDateRange && matchesDivision && matchesOfficer && matchesStatus && matchesPhase;
     });
-  }, [searchTerm, dateRange, divisionFilter, officerFilter, statusFilter, initialRecords]);
+  }, [searchTerm, dateRange, divisionFilter, officerFilter, statusFilter, phaseFilter, initialRecords]);
   
   const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
   const paginatedRecords = filteredRecords.slice(
@@ -178,7 +180,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
         <CardHeader>
           <CardTitle>{t("filter")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -220,6 +222,16 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
             </Select>
             </>
           )}
+          <Select value={phaseFilter} onValueChange={setPhaseFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("phase")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Phases</SelectItem>
+              <SelectItem value="Phase 1">{t("phase1")}</SelectItem>
+              <SelectItem value="Phase 2">{t("phase2")}</SelectItem>
+            </SelectContent>
+          </Select>
           <Popover>
             <PopoverTrigger asChild>
               <Button variant={"outline"} className="w-full justify-start text-left font-normal">
