@@ -36,10 +36,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon, Search, Printer } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import RecordDetailsModal from "./record-details-modal";
+import { SelectGroup, SelectLabel } from "../ui/select";
 
 type RecordsListProps = {
   initialRecords: DeathRecord[];
-  divisions: { id: string; name: string }[];
   officers: Officer[];
   isHistoryView: boolean;
 };
@@ -57,7 +57,7 @@ const getStatusVariant = (status: DeathRecord["status"]) => {
   }
 };
 
-export default function RecordsList({ initialRecords, divisions, officers, isHistoryView }: RecordsListProps) {
+export default function RecordsList({ initialRecords, officers, isHistoryView }: RecordsListProps) {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [divisionFilter, setDivisionFilter] = useState("all");
@@ -180,7 +180,7 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
         <CardHeader>
           <CardTitle>{t("filter")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -199,12 +199,15 @@ export default function RecordsList({ initialRecords, divisions, officers, isHis
                 <SelectValue placeholder={t("division")} />
                 </SelectTrigger>
                 <SelectContent>
-                <SelectItem value="all">{t("allDivisions")}</SelectItem>
-                {allGnDivisions.map((div) => (
-                    <SelectItem key={div.id} value={div.id}>
-                    {div.name}
-                    </SelectItem>
-                ))}
+                    <SelectItem value="all">{t("allDivisions")}</SelectItem>
+                    {mainDivisions.map(mainDiv => (
+                        <SelectGroup key={mainDiv.id}>
+                            <SelectLabel>{mainDiv.name}</SelectLabel>
+                            {mainDiv.gnDivisions.map(gnDiv => (
+                                <SelectItem key={gnDiv.id} value={gnDiv.id}>{gnDiv.name}</SelectItem>
+                            ))}
+                        </SelectGroup>
+                    ))}
                 </SelectContent>
             </Select>
             <Select value={officerFilter} onValueChange={setOfficerFilter}>

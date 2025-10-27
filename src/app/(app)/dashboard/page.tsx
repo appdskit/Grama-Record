@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useFirestore, useUser, useDoc, useCollection, useMemoFirebase } from "@/firebase";
@@ -25,10 +26,7 @@ export default function DashboardPage() {
     [firestore, officer]
   );
   
-  const divisionsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'gn_divisions') : null, [firestore]);
-  
   const { data: records, isLoading: recordsLoading } = useCollection<any>(recordsQuery);
-  const { data: divisions, isLoading: divisionsLoading } = useCollection<any>(divisionsQuery);
 
 
   if (isUserLoading || officerLoading) {
@@ -78,7 +76,6 @@ export default function DashboardPage() {
         <TabsContent value="history">
             <RecordsList 
                 initialRecords={records || []}
-                divisions={divisions || []}
                 officers={[]}
                 isHistoryView={true}
             />
