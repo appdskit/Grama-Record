@@ -60,7 +60,8 @@ const getStatusVariant = (status: DeathRecord["status"]) => {
 export default function RecordsList({ initialRecords, officers, isHistoryView }: RecordsListProps) {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
-  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [mainDivisionFilter, setMainDivisionFilter] = useState("all");
+  const [gnDivisionFilter, setGnDivisionFilter] = useState("all");
   const [officerFilter, setOfficerFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [phaseFilter, setPhaseFilter] = useState("all");
@@ -73,6 +74,11 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
   const getDivisionName = (id: string) => {
     return allGnDivisions.find(d => d.id === id)?.name || id;
   }
+  
+  const availableGnDivisions = useMemo(() => {
+    if (mainDivisionFilter === 'all') return [];
+    return mainDivisions.find(m => m.id === mainDivisionFilter)?.gnDivisions || [];
+  }, [mainDivisionFilter]);
 
   const filteredRecords = useMemo(() => {
     return initialRecords.filter((record) => {
@@ -85,14 +91,17 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
       const isBeforeTo = dateRange?.to ? recordDate <= dateRange.to : true;
       const inDateRange = isAfterFrom && isBeforeTo;
 
-      const matchesDivision = divisionFilter === "all" || record.divisionId === divisionFilter;
+      const matchesDivision = gnDivisionFilter === "all" ? 
+        (mainDivisionFilter === 'all' || mainDivisions.find(m => m.id === mainDivisionFilter)?.gnDivisions.some(gn => gn.id === record.divisionId))
+        : record.divisionId === gnDivisionFilter;
+        
       const matchesOfficer = officerFilter === "all" || record.officerId === officerFilter;
       const matchesStatus = statusFilter === "all" || record.status === statusFilter;
       const matchesPhase = phaseFilter === "all" || record.phase === phaseFilter;
 
       return searchMatch && inDateRange && matchesDivision && matchesOfficer && matchesStatus && matchesPhase;
     });
-  }, [searchTerm, dateRange, divisionFilter, officerFilter, statusFilter, phaseFilter, initialRecords]);
+  }, [searchTerm, dateRange, mainDivisionFilter, gnDivisionFilter, officerFilter, statusFilter, phaseFilter, initialRecords]);
   
   const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
   const paginatedRecords = filteredRecords.slice(
@@ -164,6 +173,11 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
   const handleCloseModal = () => {
     setSelectedRecord(null);
   };
+  
+  const handleMainDivisionChange = (value: string) => {
+    setMainDivisionFilter(value);
+    setGnDivisionFilter("all");
+  };
 
   return (
     <div className="space-y-8">
@@ -180,8 +194,8 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
         <CardHeader>
           <CardTitle>{t("filter")}</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="sm:col-span-2 lg:col-span-4 xl:col-span-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
@@ -194,22 +208,32 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
           </div>
           {!isHistoryView && (
             <>
-            <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+              <Select value={mainDivisionFilter} onValueChange={handleMainDivisionChange}>
                 <SelectTrigger>
-                <SelectValue placeholder={t("division")} />
+                  <SelectValue placeholder="Main Division" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="all">{t("allDivisions")}</SelectItem>
-                    {mainDivisions.map(mainDiv => (
-                        <SelectGroup key={mainDiv.id}>
-                            <SelectLabel>{mainDiv.name}</SelectLabel>
-                            {mainDiv.gnDivisions.map(gnDiv => (
-                                <SelectItem key={gnDiv.id} value={gnDiv.id}>{gnDiv.name}</SelectItem>
-                            ))}
-                        </SelectGroup>
-                    ))}
+                  <SelectItem value="all">All Main Divisions</SelectItem>
+                  {mainDivisions.map((div) => (
+                    <SelectItem key={div.id} value={div.id}>
+                      {div.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
-            </Select>
+              </Select>
+              <Select value={gnDivisionFilter} onValueChange={setGnDivisionFilter} disabled={mainDivisionFilter === 'all'}>
+                <SelectTrigger>
+                  <SelectValue placeholder="GN Division" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All GN Divisions</SelectItem>
+                  {availableGnDivisions.map((div) => (
+                    <SelectItem key={div.id} value={div.id}>
+                      {div.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             <Select value={officerFilter} onValueChange={setOfficerFilter}>
                 <SelectTrigger>
                 <SelectValue placeholder={t("officer")} />
@@ -263,6 +287,17 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
               />
             </PopoverContent>
           </Popover>
+           <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder={t('status')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('allStatuses')}</SelectItem>
+              <SelectItem value="Submitted">Submitted</SelectItem>
+              <SelectItem value="Reviewed">Reviewed</SelectItem>
+              <SelectItem value="Printed">Printed</SelectItem>
+            </SelectContent>
+          </Select>
         </CardContent>
       </Card>
       <Card>
