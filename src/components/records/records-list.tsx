@@ -91,9 +91,12 @@ export default function RecordsList({ initialRecords, officers, isHistoryView }:
       const isBeforeTo = dateRange?.to ? recordDate <= dateRange.to : true;
       const inDateRange = isAfterFrom && isBeforeTo;
 
-      const matchesDivision = gnDivisionFilter === "all" ? 
-        (mainDivisionFilter === 'all' || mainDivisions.find(m => m.id === mainDivisionFilter)?.gnDivisions.some(gn => gn.id === record.divisionId))
-        : record.divisionId === gnDivisionFilter;
+      const gnDivisionMatch = gnDivisionFilter === "all" || record.divisionId === gnDivisionFilter;
+
+      const mainDivisionMatch = mainDivisionFilter === 'all' 
+        || mainDivisions.find(m => m.id === mainDivisionFilter)?.gnDivisions.some(gn => gn.id === record.divisionId);
+
+      const matchesDivision = mainDivisionMatch && gnDivisionMatch;
         
       const matchesOfficer = officerFilter === "all" || record.officerId === officerFilter;
       const matchesStatus = statusFilter === "all" || record.status === statusFilter;

@@ -39,7 +39,8 @@ export default function OfficersPage() {
   const firestore = useFirestore();
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [mainDivisionFilter, setMainDivisionFilter] = useState("all");
+  const [gnDivisionFilter, setGnDivisionFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 10;
   
@@ -57,6 +58,11 @@ export default function OfficersPage() {
   const officersQuery = useMemoFirebase(() => (firestore && isAdmin) ? collection(firestore, 'officers') : null, [firestore, isAdmin]);
   const { data: officers, isLoading: officersLoading } = useCollection<Officer>(officersQuery);
 
+  const availableGnDivisions = useMemo(() => {
+    if (mainDivisionFilter === 'all') return [];
+    return mainDivisions.find(m => m.id === mainDivisionFilter)?.gnDivisions || [];
+  }, [mainDivisionFilter]);
+
   const filteredOfficers = useMemo(() => {
     if (!officers) return [];
     return officers.filter((officer) => {
@@ -65,11 +71,17 @@ export default function OfficersPage() {
         (officer.name && officer.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (officer.email && officer.email.toLowerCase().includes(searchTerm.toLowerCase()));
 
-      const divisionMatch = divisionFilter === 'all' || officer.mainDivisionId === divisionFilter;
-      
-      return searchMatch && divisionMatch;
+      const gnDivisionMatch = gnDivisionFilter === 'all' || officer.gnDivisionId === gnDivisionFilter;
+      const mainDivisionMatch = mainDivisionFilter === 'all' || officer.mainDivisionId === mainDivisionFilter;
+
+      return searchMatch && mainDivisionMatch && gnDivisionMatch;
     });
-  }, [searchTerm, divisionFilter, officers]);
+  }, [searchTerm, mainDivisionFilter, gnDivisionFilter, officers]);
+  
+  const handleMainDivisionChange = (value: string) => {
+    setMainDivisionFilter(value);
+    setGnDivisionFilter("all");
+  };
 
   const totalPages = Math.ceil((filteredOfficers?.length || 0) / recordsPerPage);
   const paginatedOfficers = filteredOfficers.slice(
@@ -78,6 +90,7 @@ export default function OfficersPage() {
   );
 
   const getDivisionName = (id: string, type: 'main' | 'gn') => {
+    if (!id) return 'N/A';
     if (type === 'main') {
       return mainDivisions.find(d => d.id === id)?.name || id;
     }
@@ -103,23 +116,38 @@ export default function OfficersPage() {
         <CardHeader>
           <CardTitle>Filters</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input
-              placeholder="Search by name or email..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="lg:col-span-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder="Search by name or email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
           </div>
-          <Select value={divisionFilter} onValueChange={setDivisionFilter}>
+          <Select value={mainDivisionFilter} onValueChange={handleMainDivisionChange}>
             <SelectTrigger>
               <SelectValue placeholder="Filter by Main Division" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Main Divisions</SelectItem>
               {mainDivisions.map((div) => (
+                <SelectItem key={div.id} value={div.id}>
+                  {div.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={gnDivisionFilter} onValueChange={setGnDivisionFilter} disabled={mainDivisionFilter === 'all'}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by GN Division" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All GN Divisions</SelectItem>
+              {availableGnDivisions.map((div) => (
                 <SelectItem key={div.id} value={div.id}>
                   {div.name}
                 </SelectItem>
