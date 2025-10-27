@@ -52,9 +52,12 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
     if (printWindow) {
       const detailsHtml = `
         <div style="font-family: sans-serif; padding: 20px;">
-          <h1 style="font-size: 24px; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">Record Details</h1>
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h1 style="font-size: 20px; margin: 0;">Divisional Secretariat Kalmunai</h1>
+            <h2 style="font-size: 18px; font-weight: normal; margin: 0;">Grama Niladhari [Death Reports]</h2>
+          </div>
           
-          <h2 style="font-size: 18px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Beneficiary Information</h2>
+          <h3 style="font-size: 16px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Beneficiary Information</h3>
           <table style="width: 100%; border-collapse: collapse;">
             <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('beneficiaryName')}</td><td style="padding: 8px; border: 1px solid #ddd;">${record.beneficiaryName}</td></tr>
             <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('hhNumber')}</td><td style="padding: 8px; border: 1px solid #ddd;">${record.hhNumber}</td></tr>
@@ -67,7 +70,7 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
           </table>
 
           ${record.hasSuccessor ? `
-            <h2 style="font-size: 18px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Successor Information</h2>
+            <h3 style="font-size: 16px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Successor Information</h3>
             <table style="width: 100%; border-collapse: collapse;">
               <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('successorName')}</td><td style="padding: 8px; border: 1px solid #ddd;">${record.successorName}</td></tr>
               <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('successorNic')}</td><td style="padding: 8px; border: 1px solid #ddd;">${record.successorNic}</td></tr>
@@ -77,7 +80,7 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
             </table>
           ` : ''}
 
-          <h2 style="font-size: 18px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Submission Details</h2>
+          <h3 style="font-size: 16px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px;">Submission Details</h3>
           <table style="width: 100%; border-collapse: collapse;">
             <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('division')}</td><td style="padding: 8px; border: 1px solid #ddd;">${getDivisionName(record.divisionId)}</td></tr>
             <tr><td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">${t('officer')}</td><td style="padding: 8px; border: 1px solid #ddd;">${record.officerName}</td></tr>
@@ -90,7 +93,7 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
 
       printWindow.document.write(`
         <html>
-          <head><title>Print Record</title></head>
+          <head><title>Print Record - ${record.beneficiaryName}</title></head>
           <body>${detailsHtml}</body>
           <script>
             window.onload = function() {
@@ -179,5 +182,3 @@ export default function RecordDetailsModal({ record, isOpen, onClose }: RecordDe
     </Dialog>
   );
 }
-
-    
